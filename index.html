@@ -1,0 +1,2773 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="description" content="Notify Hub: acceso unificado a tus cinco asignaturas, buscador por conceptos y autores, seguimiento de progreso y planificador Pomodoro persistente.">
+  <title>Notify Hub</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234F46E5'/%3E%3Cpath d='M9 22V10h3.2l7.6 8.2V10H23v12h-3.1l-7.7-8.3V22H9z' fill='%23FFFFFF'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: custom · posture: restrained · surface: absolute · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P5 H5 E5 S5 R5 V5 · weakest: S, generic study shell risk; anchored on real-clock Pomodoro roadmap and intent router mapped to the five UCM social-science syllabi */
+/* Hallmark · dismissed 74 · paleta exacta #F8FAFC / #FFFFFF / #E2E8F0 / #0F172A / #475569 / #4F46E5 / #059669 solicitada explicitamente por el usuario para coherencia con sus apuntes */
+
+:root {
+  --bg-page: #F8FAFC;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #F1F5F9;
+  --bg-hover: #E2E8F0;
+  --border: #E2E8F0;
+  --border-strong: #CBD5E1;
+  --text-primary: #0F172A;
+  --text-secondary: #475569;
+
+  --accent: #4F46E5;
+  --accent-hover: #4338CA;
+  --accent-soft: #EEF2FF;
+  --accent-border: #C7D2FE;
+  --accent-ink: #3730A3;
+  --on-accent: #FFFFFF;
+
+  --emerald: #059669;
+  --emerald-strong: #047857;
+  --emerald-soft: #ECFDF5;
+  --emerald-border: #A7F3D0;
+  --emerald-ink: #065F46;
+
+  --amber-soft: #FFFBEB;
+  --amber-border: #FDE68A;
+  --amber-ink: #92400E;
+
+  --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  --space-2xs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+  --space-2xl: 48px;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-pill: 9999px;
+
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-popover: 0 14px 32px rgba(15, 23, 42, 0.14);
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-micro: 140ms;
+  --dur-short: 200ms;
+
+  --header-h: 60px;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  overflow-x: clip;
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  scrollbar-color: var(--border-strong) var(--bg-page);
+}
+
+html.is-viewer-mode,
+body.is-viewer-mode {
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+::selection {
+  background-color: var(--accent-soft);
+  color: var(--accent-ink);
+}
+
+input, select, button {
+  font: inherit;
+  color: inherit;
+  caret-color: var(--accent);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Barra superior fija siempre visible */
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 300;
+  background-color: var(--bg-surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.header-inner {
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: var(--space-xs) var(--space-lg);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  min-height: 60px;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.brand-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: var(--space-2xs) var(--space-xs);
+  border-radius: var(--radius-sm);
+  font-weight: 700;
+  font-size: 1rem;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background-color var(--dur-micro) var(--ease-out);
+}
+
+.brand-link:hover {
+  background-color: var(--bg-subtle);
+}
+
+.brand-mark {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-sm);
+  background-color: var(--accent);
+  color: var(--on-accent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.nav-pills {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  min-width: 0;
+}
+
+.nav-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--radius-sm);
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  min-height: 36px;
+  transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+}
+
+.nav-pill:hover {
+  background-color: var(--bg-subtle);
+  color: var(--text-primary);
+}
+
+.nav-pill[aria-current="page"] {
+  background-color: var(--accent-soft);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+
+.subject-select-wrap {
+  display: none;
+  min-width: 0;
+  flex: 1 1 auto;
+  max-width: 260px;
+}
+
+.subject-select {
+  width: 100%;
+  min-width: 0;
+  min-height: 36px;
+  padding: var(--space-2xs) var(--space-sm);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+/* Consola Pomodoro derecha */
+.header-pomodoro {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  flex-shrink: 0;
+  min-width: 0;
+}
+
+.pomo-readout {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: var(--space-2xs) var(--space-sm);
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-subtle);
+  min-height: 36px;
+}
+
+.pomo-phase-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--space-2xs) var(--space-xs);
+  border-radius: var(--radius-pill);
+  font-size: 0.75rem;
+  font-weight: 600;
+  background-color: var(--bg-surface);
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.pomo-phase-chip[data-phase="focus"] {
+  background-color: var(--accent-soft);
+  color: var(--accent-ink);
+}
+
+.pomo-phase-chip[data-phase="break"] {
+  background-color: var(--emerald-soft);
+  color: var(--emerald-ink);
+}
+
+.pomo-phase-chip[data-phase="paused"] {
+  background-color: var(--amber-soft);
+  color: var(--amber-ink);
+}
+
+.pomo-time-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+  min-width: 68px;
+}
+
+.pomo-clock {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.mini-progress-track {
+  width: 68px;
+  height: 4px;
+  border-radius: var(--radius-pill);
+  background-color: var(--border);
+  overflow: hidden;
+}
+
+.mini-progress-fill {
+  width: 100%;
+  height: 100%;
+  background-color: var(--accent);
+  transform-origin: left center;
+  transform: scaleX(var(--progress, 0));
+  transition: transform var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out);
+}
+
+.mini-progress-fill[data-mode="break"] {
+  background-color: var(--emerald);
+}
+
+.pomo-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2xs);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  min-height: 36px;
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: 0.875rem;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+}
+
+.btn:hover:not(:disabled) {
+  background-color: var(--bg-subtle);
+  border-color: var(--border-strong);
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background-color: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background-color: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+.btn-emerald {
+  background-color: var(--emerald-strong);
+  border-color: var(--emerald-strong);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+
+.btn-emerald:hover:not(:disabled) {
+  background-color: var(--emerald-ink);
+  border-color: var(--emerald-ink);
+}
+
+.btn-icon {
+  width: 36px;
+  padding: 0;
+}
+
+.btn-sm {
+  min-height: 32px;
+  padding: var(--space-2xs) var(--space-xs);
+  font-size: 0.8125rem;
+}
+
+.btn-icon.btn-sm {
+  width: 32px;
+  padding: 0;
+}
+
+.btn-icon[aria-pressed="true"] {
+  background-color: var(--accent-soft);
+  border-color: var(--accent-border);
+  color: var(--accent-ink);
+}
+
+.icon {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.icon-sm {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+/* Vista Inicio: 2 columnas en escritorio, apilada en móvil */
+.home-view {
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: var(--space-xl) var(--space-lg) var(--space-2xl);
+}
+
+.hub-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+  gap: var(--space-lg);
+  align-items: start;
+}
+
+.hub-col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  min-width: 0;
+}
+
+.surface-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: var(--space-lg);
+  box-shadow: var(--shadow-card);
+  min-width: 0;
+}
+
+.panel-heading {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+  color: var(--text-primary);
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+
+.section-heading {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+  text-wrap: balance;
+}
+
+.panel-lead {
+  margin: var(--space-xs) 0 0;
+  font-size: 0.9375rem;
+  color: var(--text-secondary);
+  max-width: 62ch;
+}
+
+/* Asistente conversacional */
+.assistant-form {
+  margin-top: var(--space-md);
+  display: flex;
+  align-items: stretch;
+  gap: var(--space-xs);
+}
+
+.search-field-wrap {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.search-field-icon {
+  position: absolute;
+  left: var(--space-sm);
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-secondary);
+  pointer-events: none;
+}
+
+.assistant-input {
+  width: 100%;
+  min-height: 48px;
+  padding: var(--space-xs) var(--space-md) var(--space-xs) var(--space-xl);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  font-size: 1rem;
+  transition: border-color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+}
+
+.assistant-input:focus {
+  background-color: var(--bg-surface);
+  border-color: var(--accent);
+}
+
+.assistant-input::placeholder {
+  color: var(--text-secondary);
+  opacity: 0.85;
+}
+
+.assistant-submit {
+  min-height: 48px;
+  padding: 0 var(--space-lg);
+  flex-shrink: 0;
+}
+
+.quick-prompts {
+  margin-top: var(--space-sm);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+
+.prompt-chip {
+  min-height: 32px;
+  padding: var(--space-2xs) var(--space-sm);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background-color: transparent;
+  color: var(--text-secondary);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+}
+
+.prompt-chip:hover {
+  background-color: var(--accent-soft);
+  border-color: var(--accent-border);
+  color: var(--accent-ink);
+}
+
+.assistant-feedback {
+  margin-top: var(--space-md);
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-subtle);
+  color: var(--text-primary);
+  font-size: 0.9375rem;
+}
+
+.assistant-feedback[data-tone="confirm"] {
+  background-color: var(--accent-soft);
+  color: var(--accent-ink);
+}
+
+.assistant-feedback[data-tone="ambiguous"] {
+  background-color: var(--amber-soft);
+  color: var(--amber-ink);
+}
+
+.assistant-feedback-text {
+  margin: 0;
+  font-weight: 500;
+}
+
+.disambig-actions {
+  margin-top: var(--space-sm);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+
+/* Tarjetas de asignaturas (una sola capa, cero anidamiento) */
+.subjects-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-sm);
+}
+
+.subjects-summary {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.subjects-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-sm);
+}
+
+.subject-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  padding: var(--space-md);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+  text-align: left;
+  cursor: pointer;
+  min-width: 0;
+  transition: border-color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+}
+
+.subject-card:hover {
+  border-color: var(--accent-border);
+  background-color: var(--bg-page);
+}
+
+.subject-card-wide {
+  grid-column: 1 / -1;
+}
+
+.subject-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-xs);
+}
+
+.subject-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--text-primary);
+}
+
+.subject-percent {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--emerald-ink);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.subject-percent[data-empty="true"] {
+  color: var(--text-secondary);
+}
+
+.subject-desc {
+  margin: var(--space-2xs) 0 0;
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+  line-height: 1.45;
+}
+
+.subject-progress-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.progress-track {
+  width: 100%;
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background-color: var(--bg-subtle);
+  overflow: hidden;
+}
+
+.progress-fill {
+  width: 100%;
+  height: 100%;
+  background-color: var(--emerald);
+  transform-origin: left center;
+  transform: scaleX(var(--progress, 0));
+  transition: transform var(--dur-short) var(--ease-out);
+}
+
+.subject-meta {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Configurador Pomodoro (columna derecha) */
+.config-block {
+  margin-top: var(--space-lg);
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--border);
+}
+
+.slider-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.field-label {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.slider-value {
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--accent-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.range-slider {
+  width: 100%;
+  margin: var(--space-sm) 0 var(--space-xs);
+  accent-color: var(--accent);
+  cursor: pointer;
+  touch-action: pan-y;
+}
+
+.slider-ticks {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.rhythm-grid {
+  margin-top: var(--space-sm);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-xs);
+}
+
+.rhythm-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2xs);
+  padding: var(--space-sm);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+  min-width: 0;
+  transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+}
+
+.rhythm-btn:hover {
+  background-color: var(--bg-subtle);
+  border-color: var(--border-strong);
+}
+
+.rhythm-btn[aria-pressed="true"] {
+  background-color: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.rhythm-name {
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.rhythm-ratio {
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.rhythm-btn[aria-pressed="true"] .rhythm-ratio {
+  color: var(--accent-ink);
+}
+
+/* Diagrama visual interactivo de sesión */
+.roadmap-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-xs);
+  margin-top: var(--space-sm);
+}
+
+.roadmap-stat {
+  padding: var(--space-sm);
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-subtle);
+  min-width: 0;
+}
+
+.stat-label {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.stat-value {
+  display: block;
+  margin-top: var(--space-2xs);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.timeline-bar-legend {
+  margin-top: var(--space-md);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+}
+
+.legend-group {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.legend-swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  background-color: var(--accent);
+  flex-shrink: 0;
+}
+
+.legend-swatch-break {
+  background-color: var(--emerald);
+}
+
+.timeline-strip {
+  margin-top: var(--space-xs);
+  display: flex;
+  align-items: stretch;
+  gap: 2px;
+  padding: var(--space-2xs);
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-subtle);
+  height: 36px;
+}
+
+.timeline-seg {
+  min-width: 6px;
+  border-radius: var(--space-2xs);
+  background-color: var(--accent);
+  opacity: 0.82;
+  transition: opacity var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+}
+
+.timeline-seg[data-type="break"] {
+  background-color: var(--emerald);
+}
+
+.timeline-seg[data-state="done"] {
+  opacity: 0.35;
+}
+
+.timeline-seg[data-state="active"] {
+  opacity: 1;
+  outline: 2px solid var(--text-primary);
+  outline-offset: 1px;
+}
+
+.roadmap-list {
+  list-style: none;
+  margin: var(--space-md) 0 0;
+  padding: 0;
+  max-height: 248px;
+  overflow-y: auto;
+  border-top: 1px solid var(--border);
+}
+
+.roadmap-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-xs) var(--space-xs);
+  border-bottom: 1px solid var(--border);
+  font-size: 0.875rem;
+}
+
+.roadmap-item[data-type="break"] {
+  background-color: var(--emerald-soft);
+  color: var(--emerald-ink);
+}
+
+.roadmap-item[data-state="done"] {
+  opacity: 0.55;
+}
+
+.roadmap-item[data-state="active"] {
+  background-color: var(--accent-soft);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+
+.roadmap-item[data-type="break"][data-state="active"] {
+  background-color: var(--emerald-soft);
+  color: var(--emerald-ink);
+}
+
+.roadmap-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-width: 0;
+}
+
+.roadmap-badge {
+  display: inline-block;
+  padding: 2px var(--space-xs);
+  border-radius: var(--radius-pill);
+  font-size: 0.75rem;
+  font-weight: 600;
+  background-color: var(--accent-soft);
+  color: var(--accent-ink);
+}
+
+.roadmap-item[data-type="break"] .roadmap-badge {
+  background-color: var(--bg-surface);
+  color: var(--emerald-ink);
+}
+
+.roadmap-dur {
+  color: var(--text-secondary);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.roadmap-item[data-type="break"] .roadmap-dur,
+.roadmap-item[data-state="active"] .roadmap-dur {
+  color: inherit;
+}
+
+.roadmap-time {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.session-cta-row {
+  margin-top: var(--space-lg);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.btn-launch {
+  flex: 1 1 220px;
+  min-height: 44px;
+  padding: var(--space-sm) var(--space-lg);
+  font-size: 0.9375rem;
+}
+
+/* Visor integrado a pantalla completa */
+.viewer-view {
+  width: 100%;
+  height: calc(100vh - var(--header-h));
+  height: calc(100dvh - var(--header-h));
+  background-color: var(--bg-surface);
+}
+
+.notes-frame {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background-color: var(--bg-page);
+}
+
+/* Aviso flotante de fin de fase (sobre landing o apuntes) */
+.phase-notice {
+  position: fixed;
+  right: var(--space-lg);
+  bottom: var(--space-lg);
+  z-index: 500;
+  width: min(420px, calc(100% - var(--space-xl)));
+  padding: var(--space-md) var(--space-lg);
+  border-radius: var(--radius-md);
+  background-color: var(--bg-surface);
+  border: 0;
+  box-shadow: var(--shadow-popover);
+}
+
+.phase-notice[data-kind="to-break"] .phase-notice-title {
+  color: var(--emerald-ink);
+}
+
+.phase-notice[data-kind="to-focus"] .phase-notice-title {
+  color: var(--accent-ink);
+}
+
+.phase-notice-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.phase-notice-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.phase-notice-body {
+  margin: var(--space-xs) 0 0;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.phase-notice-actions {
+  margin-top: var(--space-md);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+
+/* Adaptación responsive (tablet y móvil 390px) */
+@media (max-width: 1239px) {
+  .nav-pills {
+    display: none;
+  }
+
+  .subject-select-wrap {
+    display: block;
+  }
+}
+
+@media (max-width: 979px) {
+  .hub-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 720px) {
+  .header-inner {
+    flex-wrap: wrap;
+    padding: var(--space-xs) var(--space-md);
+    gap: var(--space-xs);
+  }
+
+  .header-left {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .subject-select-wrap {
+    max-width: none;
+  }
+
+  .header-pomodoro {
+    width: 100%;
+    justify-content: space-between;
+    padding-top: var(--space-2xs);
+    border-top: 1px solid var(--border);
+  }
+
+  .home-view {
+    padding: var(--space-md) var(--space-md) var(--space-xl);
+  }
+
+  .surface-card {
+    padding: var(--space-md);
+  }
+
+  .subjects-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .rhythm-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .roadmap-summary {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .assistant-form {
+    flex-direction: column;
+  }
+
+  .assistant-submit {
+    width: 100%;
+  }
+
+  .phase-notice {
+    right: var(--space-md);
+    left: var(--space-md);
+    bottom: var(--space-md);
+    width: auto;
+  }
+}
+
+@media (max-width: 420px) {
+  .pomo-time-stack {
+    min-width: 56px;
+  }
+
+  .mini-progress-track {
+    width: 56px;
+  }
+
+  .btn-toggle-label {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+  </style>
+</head>
+<body>
+  <header class="app-header" id="appHeader">
+    <div class="header-inner">
+      <div class="header-left">
+        <a href="#inicio" class="brand-link" id="brandLink" aria-label="Volver al inicio de Notify Hub">
+          <span class="brand-mark" aria-hidden="true">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 19V5l14 14V5"></path>
+            </svg>
+          </span>
+          <span>Notify</span>
+        </a>
+
+        <nav class="nav-pills" id="headerNavPills" aria-label="Asignaturas">
+          <a href="#economia-politica" class="nav-pill" data-route="economia-politica">Economía Política</a>
+          <a href="#sociologia" class="nav-pill" data-route="sociologia">Sociología</a>
+          <a href="#psicologia-social" class="nav-pill" data-route="psicologia-social">Psicología Social</a>
+          <a href="#ciencia-politica" class="nav-pill" data-route="ciencia-politica">Ciencia Política</a>
+          <a href="#historia-social" class="nav-pill" data-route="historia-social">Historia Social</a>
+        </nav>
+
+        <div class="subject-select-wrap">
+          <label class="sr-only" for="subjectQuickSelect">Seleccionar vista o asignatura</label>
+          <select id="subjectQuickSelect" class="subject-select" aria-label="Seleccionar vista o asignatura">
+            <option value="inicio">Inicio (Panel principal)</option>
+            <option value="economia-politica">Economía Política</option>
+            <option value="sociologia">Sociología</option>
+            <option value="psicologia-social">Psicología Social</option>
+            <option value="ciencia-politica">Ciencia Política</option>
+            <option value="historia-social">Historia Social</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="header-pomodoro" aria-label="Consola Pomodoro">
+        <div class="pomo-readout">
+          <span class="pomo-phase-chip" id="headerPhaseChip" data-phase="idle">Sin iniciar</span>
+          <div class="pomo-time-stack">
+            <span class="pomo-clock tabular" id="headerClock">50:00</span>
+            <div class="mini-progress-track" aria-hidden="true">
+              <div class="mini-progress-fill" id="headerProgressFill" data-mode="focus"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pomo-controls">
+          <button type="button" class="btn btn-primary btn-sm" id="pomoToggleBtn" aria-label="Iniciar o pausar temporizador">
+            <svg class="icon-sm" id="pomoToggleIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="6 4 20 12 6 20 6 4"></polygon>
+            </svg>
+            <span class="btn-toggle-label" id="pomoToggleLabel">Iniciar</span>
+          </button>
+
+          <button type="button" class="btn btn-icon btn-sm" id="pomoSkipBtn" title="Saltar fase actual" aria-label="Saltar fase actual" disabled>
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="5 4 15 12 5 20 5 4"></polygon>
+              <line x1="19" y1="5" x2="19" y2="19"></line>
+            </svg>
+          </button>
+
+          <button type="button" class="btn btn-icon btn-sm" id="pomoResetBtn" title="Reiniciar sesión" aria-label="Reiniciar sesión" disabled>
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="1 4 1 10 7 10"></polyline>
+              <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+            </svg>
+          </button>
+
+          <button type="button" class="btn btn-icon btn-sm" id="pomoMuteBtn" title="Silenciar avisos de audio" aria-label="Silenciar avisos de audio" aria-pressed="false">
+            <svg class="icon-sm" id="pomoMuteIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+            </svg>
+          </button>
+
+          <button type="button" class="btn btn-icon btn-sm" id="pomoEditBtn" title="Editar duración y ritmo de la sesión" aria-label="Editar duración y ritmo de la sesión">
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="4" y1="21" x2="4" y2="14"></line>
+              <line x1="4" y1="10" x2="4" y2="3"></line>
+              <line x1="12" y1="21" x2="12" y2="12"></line>
+              <line x1="12" y1="8" x2="12" y2="3"></line>
+              <line x1="20" y1="21" x2="20" y2="16"></line>
+              <line x1="20" y1="12" x2="20" y2="3"></line>
+              <line x1="1" y1="14" x2="7" y2="14"></line>
+              <line x1="9" y1="8" x2="15" y2="8"></line>
+              <line x1="17" y1="16" x2="23" y2="16"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="homeView" class="home-view">
+    <div class="hub-grid">
+      <div class="hub-col">
+        <section class="surface-card" aria-labelledby="assistantHeading">
+          <h1 class="panel-heading" id="assistantHeading">¿Qué quieres hacer hoy?</h1>
+          <p class="panel-lead">Escribe una asignatura, un autor o un concepto del temario para abrir los apuntes al instante sin cortar tu sesión.</p>
+
+          <form class="assistant-form" id="assistantForm" role="search">
+            <div class="search-field-wrap">
+              <svg class="icon search-field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <label class="sr-only" for="assistantInput">Buscar asignatura, tema o autor</label>
+              <input
+                type="search"
+                id="assistantInput"
+                class="assistant-input"
+                autocomplete="off"
+                placeholder="Economía, repasar Weber, test de historia…"
+              >
+            </div>
+            <button type="submit" class="btn btn-primary assistant-submit">Abrir</button>
+          </form>
+
+          <div class="quick-prompts" aria-label="Búsquedas sugeridas">
+            <button type="button" class="prompt-chip" data-query="Modelo IS-LM">Modelo IS-LM</button>
+            <button type="button" class="prompt-chip" data-query="Repasar Weber">Repasar Weber</button>
+            <button type="button" class="prompt-chip" data-query="Niveles de Doise">Niveles de Doise</button>
+            <button type="button" class="prompt-chip" data-query="Contrato social">Contrato social</button>
+            <button type="button" class="prompt-chip" data-query="Revolución Rusa">Revolución Rusa</button>
+          </div>
+
+          <div id="assistantFeedback" class="assistant-feedback" role="status" aria-live="polite" hidden>
+            <p class="assistant-feedback-text" id="assistantFeedbackText"></p>
+            <div class="disambig-actions" id="disambigActions" hidden></div>
+          </div>
+        </section>
+
+        <section aria-labelledby="subjectsHeading">
+          <div class="subjects-header">
+            <h2 class="section-heading" id="subjectsHeading">Tus asignaturas</h2>
+            <p class="subjects-summary tabular" id="subjectsSummary">5 guías disponibles</p>
+          </div>
+          <div class="subjects-grid" id="subjectsGrid"></div>
+        </section>
+      </div>
+
+      <div class="hub-col">
+        <section class="surface-card" id="pomodoroConfigurator" aria-labelledby="plannerHeading">
+          <h2 class="section-heading" id="plannerHeading">Planificador de sesión</h2>
+          <p class="panel-lead">Ajusta la duración total y el ritmo para ver tus bloques de foco, descansos y hora estimada de fin.</p>
+
+          <div class="config-block">
+            <div class="slider-header">
+              <label class="field-label" for="durationSlider">Duración total</label>
+              <span class="slider-value tabular" id="durationOutput">3 h (180 min)</span>
+            </div>
+            <input
+              type="range"
+              id="durationSlider"
+              class="range-slider"
+              min="30"
+              max="240"
+              step="15"
+              value="180"
+            >
+            <div class="slider-ticks" aria-hidden="true">
+              <span>30 min</span>
+              <span>2 h</span>
+              <span>3 h</span>
+              <span>4 h</span>
+            </div>
+          </div>
+
+          <div class="config-block">
+            <span class="field-label" id="rhythmGroupLabel">Ritmo de trabajo</span>
+            <div class="rhythm-grid" role="group" aria-labelledby="rhythmGroupLabel">
+              <button type="button" class="rhythm-btn" data-rhythm="classic" aria-pressed="false">
+                <span class="rhythm-name">Clásico</span>
+                <span class="rhythm-ratio">(25/5 min)</span>
+              </button>
+              <button type="button" class="rhythm-btn" data-rhythm="deep" aria-pressed="true">
+                <span class="rhythm-name">Profundo</span>
+                <span class="rhythm-ratio">(50/10 min)</span>
+              </button>
+              <button type="button" class="rhythm-btn" data-rhythm="long" aria-pressed="false">
+                <span class="rhythm-name">Bloque largo</span>
+                <span class="rhythm-ratio">(45/15 min)</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="config-block">
+            <span class="field-label">Hoja de ruta en tiempo real</span>
+
+            <div class="roadmap-summary">
+              <div class="roadmap-stat">
+                <span class="stat-label">Horario previsto</span>
+                <span class="stat-value tabular" id="summaryWindow">--:-- a --:--</span>
+              </div>
+              <div class="roadmap-stat">
+                <span class="stat-label">Estudio efectivo</span>
+                <span class="stat-value tabular" id="summaryFocus">0 min</span>
+              </div>
+              <div class="roadmap-stat">
+                <span class="stat-label">Pausas programadas</span>
+                <span class="stat-value tabular" id="summaryBreaks">0 descansos</span>
+              </div>
+            </div>
+
+            <div class="timeline-bar-legend">
+              <div class="legend-group">
+                <span class="legend-item">
+                  <span class="legend-swatch" aria-hidden="true"></span>
+                  <span>Foco</span>
+                </span>
+                <span class="legend-item">
+                  <span class="legend-swatch legend-swatch-break" aria-hidden="true"></span>
+                  <span>Descanso</span>
+                </span>
+              </div>
+              <span class="tabular" id="summaryBlockCount">0 tramos</span>
+            </div>
+
+            <div class="timeline-strip" id="timelineStrip" aria-label="Distribución proporcional de bloques de estudio y descanso"></div>
+
+            <ol class="roadmap-list" id="roadmapList"></ol>
+          </div>
+
+          <div class="session-cta-row">
+            <button type="button" class="btn btn-primary btn-launch" id="startSessionBtn">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="6 4 20 12 6 20 6 4"></polygon>
+              </svg>
+              <span id="startSessionLabel">Iniciar sesión de estudio</span>
+            </button>
+            <button type="button" class="btn" id="resetConfigBtn" hidden>Detener sesión activa</button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <section id="viewerView" class="viewer-view" aria-label="Visor de apuntes" hidden>
+    <iframe
+      id="notesFrame"
+      class="notes-frame"
+      title="Apuntes de la asignatura seleccionada"
+      src="about:blank"
+    ></iframe>
+  </section>
+
+  <aside
+    id="phaseNotice"
+    class="phase-notice"
+    role="alertdialog"
+    aria-modal="false"
+    aria-labelledby="phaseNoticeTitle"
+    aria-describedby="phaseNoticeBody"
+    hidden
+  >
+    <div class="phase-notice-head">
+      <h2 class="phase-notice-title" id="phaseNoticeTitle">Bloque completado</h2>
+      <button type="button" class="btn btn-icon btn-sm" id="phaseDismissBtn" aria-label="Cerrar aviso">
+        <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+    <p class="phase-notice-body" id="phaseNoticeBody"></p>
+    <div class="phase-notice-actions">
+      <button type="button" class="btn btn-primary" id="phaseNextBtn">Continuar</button>
+      <button type="button" class="btn" id="phaseExtendBtn">Añadir 2 min</button>
+    </div>
+  </aside>
+
+  <script>
+(function () {
+  'use strict';
+
+  var POMODORO_STORAGE_KEY = 'notify_hub_pomodoro_v1';
+
+  var SUBJECTS = [
+    {
+      id: 'economia-politica',
+      title: 'Economía Política',
+      shortTitle: 'Economía Política',
+      file: 'economia-politica.html',
+      description: 'Escasez, FPP, oferta y demanda, estructuras de mercado, PIB, TMM e IS-LM.',
+      topicCount: 10,
+      quizTotal: 60,
+      cardTotal: 40,
+      storageHints: ['study_economia_politica_1_v1', 'economia_politica', 'economia'],
+      aliases: ['economia', 'economia politica', 'econ', 'eco', 'ep', 'microeconomia', 'macroeconomia', 'micro', 'macro', 'sanchez mato'],
+      keywords: [
+        'fpp', 'frontera de posibilidades', 'coste de oportunidad', 'oferta', 'demanda', 'elasticidad',
+        'excedente', 'monopolio', 'oligopolio', 'competencia perfecta', 'cartel', 'colusion',
+        'fallos de mercado', 'bien publico', 'bienes publicos', 'bienes preferentes', 'externalidades',
+        'pib', 'deflactor', 'ipc', 'inflacion', 'paro', 'desempleo', 'epa', 'arope', 'cofog',
+        'sistema financiero', 'tmm', 'multiplicador monetario', 'is lm', 'islm', 'politica fiscal',
+        'politica monetaria', 'crowding out', 'curva de phillips', 'balanza de pagos', 'tipo de cambio',
+        'ventaja comparativa', 'tasa de beneficio', 'plusvalia', 'ceteris paribus', 'simulador', 'simuladores', 'formulas'
+      ],
+      authors: [
+        'adam smith', 'smith', 'david ricardo', 'ricardo', 'keynes', 'friedman', 'irving fisher',
+        'fisher', 'wynne godley', 'godley', 'marshall', 'walras', 'menger', 'jevons', 'schumpeter',
+        'kalecki', 'sraffa', 'malthus', 'quesnay', 'marx', 'pareto'
+      ]
+    },
+    {
+      id: 'sociologia',
+      title: 'Sociología',
+      shortTitle: 'Sociología',
+      file: 'sociologia.html',
+      description: 'Imaginación sociológica, paradigmas clásicos, métodos, cultura, socialización y desigualdad.',
+      topicCount: 7,
+      quizTotal: 60,
+      cardTotal: 35,
+      storageHints: ['study_introduccion_sociologia_ucm_v1', 'sociologia'],
+      aliases: ['sociologia', 'introduccion a la sociologia', 'socio', 'soc', 'urraco'],
+      keywords: [
+        'imaginacion sociologica', 'inquietud personal', 'problema publico', 'desnaturalizacion',
+        'extranamiento', 'estructuracion', 'agencia', 'funcionalismo', 'accion social', 'verstehen',
+        'dramaturgia', 'consenso de trabajo', 'modus vivendi', 'triangulacion', 'operacionalizacion',
+        'validez', 'fiabilidad', 'correlacion espuria', 'cultura', 'etnocentrismo', 'relativismo cultural',
+        'socializacion', 'burocracia', 'jaula de hierro', 'mcdonaldizacion', 'estratificacion',
+        'desigualdad', 'movilidad social', 'genero', 'etnia', 'solidaridad mecanica',
+        'solidaridad organica', 'anomia', 'hecho social', 'suicidio', 'reactividad'
+      ],
+      authors: [
+        'auguste comte', 'comte', 'wright mills', 'mills', 'goffman', 'corbetta', 'durkheim',
+        'max weber', 'weber', 'simmel', 'spencer', 'tocqueville', 'tonnies', 'parsons',
+        'merton', 'giddens', 'bourdieu', 'bauman', 'ritzer', 'schaefer', 'macionis', 'plummer', 'marx'
+      ]
+    },
+    {
+      id: 'psicologia-social',
+      title: 'Psicología Social',
+      shortTitle: 'Psicología Social',
+      file: 'psicologia-social.html',
+      description: 'Niveles de Doise, psicoanálisis, conductismo, Gestalt, interaccionismo, métodos y actitudes.',
+      topicCount: 7,
+      quizTotal: 60,
+      cardTotal: 35,
+      storageHints: ['study_psicologia_social_ucm_v1', 'study_psicologia_social_v1', 'psicologia_social', 'psicologia'],
+      aliases: ['psicologia', 'psicologia social', 'psico', 'psicosocial', 'ps'],
+      keywords: [
+        'niveles de doise', 'intrapersonal', 'interpersonal', 'posicional', 'ideologico',
+        'nomotetico', 'idiografico', 'hipotetico deductivo', 'psicoanalisis', 'inconsciente',
+        'ello', 'yo', 'superyo', 'eros', 'tanatos', 'mecanismos de defensa', 'lazo libidinal',
+        'conductismo', 'condicionamiento clasico', 'condicionamiento operante', 'refuerzo negativo',
+        'extincion', 'frustracion agresion', 'efecto de las armas', 'gestalt', 'normalizacion',
+        'conformidad', 'obediencia', 'disonancia cognitiva', 'interaccionismo simbolico',
+        'otro generalizado', 'actitudes', 'polarizacion', 'prejuicio', 'estereotipos'
+      ],
+      authors: [
+        'doise', 'wundt', 'freud', 'jung', 'adler', 'melanie klein', 'klein', 'lacan',
+        'winnicott', 'pavlov', 'watson', 'thorndike', 'skinner', 'bandura', 'dollard',
+        'berkowitz', 'lewin', 'asch', 'sherif', 'milgram', 'festinger', 'mead', 'blumer',
+        'allport', 'moscovici', 'tajfel', 'zimbardo', 'goffman', 'durkheim', 'mills'
+      ]
+    },
+    {
+      id: 'ciencia-politica',
+      title: 'Ciencia Política: Instituciones',
+      shortTitle: 'Ciencia Política',
+      file: 'ciencia-politica.html',
+      description: 'Sistema político, Estado, contrato social, regímenes, Estado de Derecho y división de poderes.',
+      topicCount: 8,
+      quizTotal: 60,
+      cardTotal: 36,
+      storageHints: ['study_instituciones_politicas_v1', 'instituciones_politicas', 'ciencia_politica'],
+      aliases: ['ciencia politica', 'instituciones', 'instituciones politicas', 'politologia', 'politica', 'cp', 'estructuras de decision'],
+      keywords: [
+        'sistema politico', 'inputs', 'outputs', 'caja negra', 'regimen politico', 'soberania',
+        'monopolio de la violencia', 'poliarquia', 'hegemonia', 'contrato social', 'estado de naturaleza',
+        'leviatan', 'voluntad general', 'imperativo categorico', 'religion civil', 'autoritarismo',
+        'totalitarismo', 'transicion politica', 'estado de derecho', 'estado de bienestar',
+        'estado keynesiano', 'interdiccion de arbitrariedad', 'juridicidad', 'division de poderes',
+        'poder legislativo', 'parlamento', 'bicameralismo', 'poder ejecutivo', 'presidencialismo',
+        'parlamentarismo', 'mocion de censura', 'cuestion de confianza', 'poder judicial',
+        'tribunal constitucional', 'constitucion'
+      ],
+      authors: [
+        'easton', 'almond', 'bertalanffy', 'duverger', 'sartori', 'kelsen', 'aristoteles',
+        'bodino', 'maquiavelo', 'dahl', 'gramsci', 'foucault', 'hobbes', 'locke', 'rousseau',
+        'kant', 'montesquieu', 'filmer', 'linz', 'weber', 'pareto', 'marx', 'sieyes', 'stuart mill'
+      ]
+    },
+    {
+      id: 'historia-social',
+      title: 'Historia Social',
+      shortTitle: 'Historia Social',
+      file: 'historia-social.html',
+      description: 'Revoluciones liberales, nacionalismos, industrialización, movimiento obrero, Gran Guerra y crisis de 1929.',
+      topicCount: 7,
+      quizTotal: 60,
+      cardTotal: 35,
+      storageHints: ['study_historia_politica_social_v1', 'historia_politica_social', 'historia_social', 'historia'],
+      aliases: ['historia', 'historia social', 'historia politica', 'historia contemporanea', 'hist', 'hs', 'canas de pablos'],
+      keywords: [
+        'revoluciones liberales', 'revolucion francesa', 'revolucion americana', 'sans culottes',
+        'jacobinos', 'termidor', 'brumario', 'congreso de viena', 'restauracion', 'nacionalismo',
+        'risorgimento', 'unificacion italiana', 'unificacion alemana', 'imperialismo', 'colonialismo',
+        'conferencia de berlin', 'fachoda', 'algeciras', 'destino manifiesto', 'revolucion industrial',
+        'taylorismo', 'fordismo', 'haussmann', 'movimiento obrero', 'ludismo', 'cartismo',
+        'socialismo utopico', 'anarquismo', 'primera internacional', 'segunda internacional',
+        'tercera internacional', 'komintern', 'primera guerra mundial', 'gran guerra', 'versalles',
+        'revolucion rusa', 'bolcheviques', 'mencheviques', 'soviets', 'nep', 'urss', 'entreguerras',
+        'weimar', 'crisis de 1929', 'crack del 29', 'gran depresion', 'new deal', 'fascismo'
+      ],
+      authors: [
+        'napoleon', 'bonaparte', 'luis xvi', 'robespierre', 'washington', 'jefferson', 'hamilton',
+        'jorge iii', 'watt', 'taylor', 'bismarck', 'mazzini', 'cavour', 'garibaldi', 'saint simon',
+        'fourier', 'robert owen', 'owen', 'bakunin', 'kropotkin', 'proudhon', 'engels', 'lenin',
+        'trotski', 'stalin', 'wilson', 'roosevelt', 'mussolini', 'marx', 'sieyes', 'stuart mill'
+      ]
+    }
+  ];
+
+  var RHYTHMS = {
+    classic: { id: 'classic', label: 'Clásico (25/5)', focusMin: 25, breakMin: 5 },
+    deep: { id: 'deep', label: 'Profundo (50/10)', focusMin: 50, breakMin: 10 },
+    long: { id: 'long', label: 'Bloque largo (45/15)', focusMin: 45, breakMin: 15 }
+  };
+
+  var PLACEHOLDERS = [
+    'Economía, repasar Weber, test de historia…',
+    'Modelo IS-LM, elasticidad, simulador de FPP…',
+    'Imaginación sociológica, Goffman, Corbetta…',
+    'Niveles de Doise, condicionamiento, Freud…',
+    'Sistema de Easton, contrato social, poderes…',
+    'Revolución Rusa, Berlín, crisis de 1929…'
+  ];
+
+  var dom = {
+    header: document.getElementById('appHeader'),
+    brandLink: document.getElementById('brandLink'),
+    navPills: Array.prototype.slice.call(document.querySelectorAll('.nav-pill')),
+    quickSelect: document.getElementById('subjectQuickSelect'),
+    homeView: document.getElementById('homeView'),
+    viewerView: document.getElementById('viewerView'),
+    notesFrame: document.getElementById('notesFrame'),
+
+    assistantForm: document.getElementById('assistantForm'),
+    assistantInput: document.getElementById('assistantInput'),
+    promptChips: Array.prototype.slice.call(document.querySelectorAll('.prompt-chip')),
+    assistantFeedback: document.getElementById('assistantFeedback'),
+    assistantFeedbackText: document.getElementById('assistantFeedbackText'),
+    disambigActions: document.getElementById('disambigActions'),
+
+    subjectsGrid: document.getElementById('subjectsGrid'),
+    subjectsSummary: document.getElementById('subjectsSummary'),
+
+    durationSlider: document.getElementById('durationSlider'),
+    durationOutput: document.getElementById('durationOutput'),
+    rhythmBtns: Array.prototype.slice.call(document.querySelectorAll('.rhythm-btn')),
+    summaryWindow: document.getElementById('summaryWindow'),
+    summaryFocus: document.getElementById('summaryFocus'),
+    summaryBreaks: document.getElementById('summaryBreaks'),
+    summaryBlockCount: document.getElementById('summaryBlockCount'),
+    timelineStrip: document.getElementById('timelineStrip'),
+    roadmapList: document.getElementById('roadmapList'),
+    startSessionBtn: document.getElementById('startSessionBtn'),
+    startSessionLabel: document.getElementById('startSessionLabel'),
+    resetConfigBtn: document.getElementById('resetConfigBtn'),
+    configurator: document.getElementById('pomodoroConfigurator'),
+
+    headerPhaseChip: document.getElementById('headerPhaseChip'),
+    headerClock: document.getElementById('headerClock'),
+    headerProgressFill: document.getElementById('headerProgressFill'),
+    pomoToggleBtn: document.getElementById('pomoToggleBtn'),
+    pomoToggleIcon: document.getElementById('pomoToggleIcon'),
+    pomoToggleLabel: document.getElementById('pomoToggleLabel'),
+    pomoSkipBtn: document.getElementById('pomoSkipBtn'),
+    pomoResetBtn: document.getElementById('pomoResetBtn'),
+    pomoMuteBtn: document.getElementById('pomoMuteBtn'),
+    pomoMuteIcon: document.getElementById('pomoMuteIcon'),
+    pomoEditBtn: document.getElementById('pomoEditBtn'),
+
+    phaseNotice: document.getElementById('phaseNotice'),
+    phaseNoticeTitle: document.getElementById('phaseNoticeTitle'),
+    phaseNoticeBody: document.getElementById('phaseNoticeBody'),
+    phaseNextBtn: document.getElementById('phaseNextBtn'),
+    phaseExtendBtn: document.getElementById('phaseExtendBtn'),
+    phaseDismissBtn: document.getElementById('phaseDismissBtn')
+  };
+
+  var activeRoute = 'inicio';
+  var loadedFrameFile = '';
+  var audioCtx = null;
+  var tickTimer = null;
+  var clockSyncTimer = null;
+  var placeholderTimer = null;
+  var placeholderIdx = 0;
+  var inputHoveredOrFocused = false;
+
+  var pomo = createDefaultPomodoroState();
+
+  function createDefaultPomodoroState() {
+    var rhythm = RHYTHMS.deep;
+    var totalMinutes = 180;
+    return {
+      version: 1,
+      status: 'idle',
+      rhythmId: rhythm.id,
+      totalMinutes: totalMinutes,
+      muted: false,
+      sessionStartedAtMs: null,
+      blocks: buildScheduleBlocks(totalMinutes, rhythm.id),
+      currentIndex: 0,
+      phaseEndAtMs: null,
+      remainingSec: rhythm.focusMin * 60,
+      pendingAlert: null
+    };
+  }
+
+  function norm(text) {
+    return String(text || '')
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9\s]+/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function escapeHtml(text) {
+    return String(text || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function formatMinutesHuman(min) {
+    var m = Math.max(0, Math.round(min));
+    var h = Math.floor(m / 60);
+    var rem = m % 60;
+    if (h === 0) return rem + ' min';
+    if (rem === 0) return h + ' h';
+    return h + ' h ' + rem + ' min';
+  }
+
+  function formatDurationLabel(totalMin) {
+    if (totalMin < 60) return totalMin + ' min';
+    return formatMinutesHuman(totalMin) + ' (' + totalMin + ' min)';
+  }
+
+  function formatCountdown(sec) {
+    var s = Math.max(0, Math.floor(sec));
+    var m = Math.floor(s / 60);
+    var rem = s % 60;
+    return String(m).padStart(2, '0') + ':' + String(rem).padStart(2, '0');
+  }
+
+  function formatClockHHMM(ms) {
+    var d = new Date(ms);
+    return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  }
+
+  function buildScheduleBlocks(totalMinutes, rhythmId) {
+    var rhythm = RHYTHMS[rhythmId] || RHYTHMS.deep;
+    var blocks = [];
+    var remaining = Math.max(15, Number(totalMinutes) || 180);
+    var focusNumber = 1;
+    var breakNumber = 1;
+
+    while (remaining > 0) {
+      if (remaining <= rhythm.focusMin) {
+        blocks.push({
+          type: 'focus',
+          index: focusNumber,
+          label: 'Bloque ' + focusNumber + ' de foco',
+          durationMin: remaining
+        });
+        remaining = 0;
+        break;
+      }
+
+      blocks.push({
+        type: 'focus',
+        index: focusNumber,
+        label: 'Bloque ' + focusNumber + ' de foco',
+        durationMin: rhythm.focusMin
+      });
+      remaining -= rhythm.focusMin;
+      focusNumber += 1;
+
+      if (remaining >= rhythm.breakMin + 10) {
+        blocks.push({
+          type: 'break',
+          index: breakNumber,
+          label: 'Descanso ' + breakNumber,
+          durationMin: rhythm.breakMin
+        });
+        remaining -= rhythm.breakMin;
+        breakNumber += 1;
+      } else {
+        var last = blocks[blocks.length - 1];
+        if (remaining <= 10) {
+          last.durationMin += remaining;
+          remaining = 0;
+        } else {
+          blocks.push({
+            type: 'break',
+            index: breakNumber,
+            label: 'Descanso ' + breakNumber,
+            durationMin: remaining
+          });
+          remaining = 0;
+        }
+      }
+    }
+    return blocks;
+  }
+
+  function getSubjectById(id) {
+    for (var i = 0; i < SUBJECTS.length; i++) {
+      if (SUBJECTS[i].id === id) return SUBJECTS[i];
+    }
+    return null;
+  }
+
+  /* Lectura segura de progreso guardado por las asignaturas en localStorage (claves study_*) */
+  function readAllStudyEntries() {
+    var entries = [];
+    try {
+      for (var i = 0; i < window.localStorage.length; i++) {
+        var key = window.localStorage.key(i);
+        if (!key || key.indexOf('study_') !== 0) continue;
+        var raw = window.localStorage.getItem(key);
+        if (!raw) continue;
+        try {
+          var data = JSON.parse(raw);
+          if (data && typeof data === 'object') {
+            entries.push({ key: key, data: data });
+          }
+        } catch (err) {
+          /* Ignorar claves corruptas */
+        }
+      }
+    } catch (err) {
+      /* Entorno sin localStorage */
+    }
+    return entries;
+  }
+
+  function matchStorageForSubject(subject, entries) {
+    var matched = [];
+    for (var i = 0; i < entries.length; i++) {
+      var k = norm(entries[i].key);
+      var hit = false;
+      for (var h = 0; h < subject.storageHints.length; h++) {
+        if (k === norm(subject.storageHints[h]) || k.indexOf(norm(subject.storageHints[h])) !== -1) {
+          hit = true;
+          break;
+        }
+      }
+      if (hit) matched.push(entries[i]);
+    }
+    if (!matched.length) return null;
+
+    var reviewedSet = {};
+    var cardsSet = {};
+    var quizSet = {};
+    for (var m = 0; m < matched.length; m++) {
+      var d = matched[m].data;
+      if (Array.isArray(d.reviewed)) {
+        d.reviewed.forEach(function (x) { reviewedSet[String(x)] = true; });
+      }
+      var cards = Array.isArray(d.masteredCards)
+        ? d.masteredCards
+        : (Array.isArray(d.masteredFlashcards) ? d.masteredFlashcards : []);
+      cards.forEach(function (x) { cardsSet[String(x)] = true; });
+      if (Array.isArray(d.practicedQuizIds)) {
+        d.practicedQuizIds.forEach(function (x) { quizSet[String(x)] = true; });
+      }
+    }
+    return {
+      reviewedCount: Object.keys(reviewedSet).length,
+      cardsCount: Object.keys(cardsSet).length,
+      quizCount: Object.keys(quizSet).length
+    };
+  }
+
+  function renderSubjectCards() {
+    var entries = readAllStudyEntries();
+    var totalTopics = 0;
+    var totalReviewed = 0;
+    var html = '';
+
+    for (var i = 0; i < SUBJECTS.length; i++) {
+      var s = SUBJECTS[i];
+      var progress = matchStorageForSubject(s, entries);
+      var reviewed = progress ? Math.min(progress.reviewedCount, s.topicCount) : 0;
+      var cards = progress ? progress.cardsCount : 0;
+      var quiz = progress ? progress.quizCount : 0;
+      var pct = s.topicCount > 0 ? Math.round((reviewed / s.topicCount) * 100) : 0;
+      var ratio = s.topicCount > 0 ? Math.min(1, reviewed / s.topicCount) : 0;
+      var hasAny = Boolean(progress && (reviewed > 0 || cards > 0 || quiz > 0));
+
+      totalTopics += s.topicCount;
+      totalReviewed += reviewed;
+
+      var metaText;
+      if (hasAny) {
+        metaText = reviewed + '/' + s.topicCount + ' temas, ' + cards + ' tarjetas dominadas, ' + quiz + '/' + s.quizTotal + ' test';
+      } else {
+        metaText = s.topicCount + ' temas, ' + s.cardTotal + ' flashcards y test de ' + s.quizTotal + ' preguntas';
+      }
+
+      var cardClass = i === SUBJECTS.length - 1 ? 'subject-card subject-card-wide' : 'subject-card';
+      html +=
+        '<button type="button" class="' + cardClass + '" data-open-subject="' + s.id + '">' +
+          '<div>' +
+            '<div class="subject-top">' +
+              '<h3 class="subject-title">' + escapeHtml(s.title) + '</h3>' +
+              '<span class="subject-percent" data-empty="' + (!hasAny) + '">' + (hasAny ? pct + '%' : 'Nuevo') + '</span>' +
+            '</div>' +
+            '<p class="subject-desc">' + escapeHtml(s.description) + '</p>' +
+          '</div>' +
+          '<div class="subject-progress-wrap">' +
+            '<div class="progress-track" aria-hidden="true">' +
+              '<div class="progress-fill" style="--progress:' + ratio.toFixed(4) + ';"></div>' +
+            '</div>' +
+            '<p class="subject-meta">' + escapeHtml(metaText) + '</p>' +
+          '</div>' +
+        '</button>';
+    }
+
+    dom.subjectsGrid.innerHTML = html;
+    if (totalReviewed > 0) {
+      var globalPct = Math.round((totalReviewed / totalTopics) * 100);
+      dom.subjectsSummary.textContent = totalReviewed + ' de ' + totalTopics + ' temas repasados (' + globalPct + '%)';
+    } else {
+      dom.subjectsSummary.textContent = SUBJECTS.length + ' guías completas listas para estudiar';
+    }
+
+    var btns = dom.subjectsGrid.querySelectorAll('[data-open-subject]');
+    Array.prototype.forEach.call(btns, function (btn) {
+      btn.addEventListener('click', function () {
+        var id = btn.getAttribute('data-open-subject');
+        openSubject(id);
+      });
+    });
+  }
+
+  /* Motor de intenciones en JavaScript puro */
+  function scoreSubjectMatch(queryNorm, tokens, subject) {
+    var bestAlias = 0;
+    var matchedAlias = false;
+
+    for (var i = 0; i < subject.aliases.length; i++) {
+      var alias = norm(subject.aliases[i]);
+      if (!alias) continue;
+      var aliasPts = 0;
+      if (queryNorm === alias) {
+        aliasPts = 20;
+      } else if ((' ' + queryNorm + ' ').indexOf(' ' + alias + ' ') !== -1) {
+        aliasPts = 12;
+      } else if (alias.length >= 4 && queryNorm.indexOf(alias) !== -1) {
+        aliasPts = 7;
+      }
+      if (aliasPts > bestAlias) {
+        bestAlias = aliasPts;
+        matchedAlias = true;
+      }
+    }
+
+    var bestAuthor = 0;
+    for (var a = 0; a < subject.authors.length; a++) {
+      var author = norm(subject.authors[a]);
+      if (!author) continue;
+      var authorPts = 0;
+      if ((' ' + queryNorm + ' ').indexOf(' ' + author + ' ') !== -1) {
+        authorPts = 9;
+      } else {
+        for (var t = 0; t < tokens.length; t++) {
+          if (tokens[t].length >= 4 && author.indexOf(tokens[t]) !== -1) {
+            authorPts = Math.max(authorPts, 5);
+          }
+        }
+      }
+      if (authorPts > bestAuthor) bestAuthor = authorPts;
+    }
+
+    var kwScore = 0;
+    var matchedTokens = {};
+    for (var k = 0; k < subject.keywords.length; k++) {
+      var kw = norm(subject.keywords[k]);
+      if (!kw) continue;
+      if ((' ' + queryNorm + ' ').indexOf(' ' + kw + ' ') !== -1) {
+        kwScore += kw.indexOf(' ') !== -1 ? 10 : 7;
+      } else {
+        for (var t2 = 0; t2 < tokens.length; t2++) {
+          var tok = tokens[t2];
+          if (tok.length >= 4 && !matchedTokens[tok] && kw.indexOf(tok) !== -1) {
+            kwScore += 4;
+            matchedTokens[tok] = true;
+          }
+        }
+      }
+    }
+
+    return { subject: subject, score: bestAlias + bestAuthor + kwScore, matchedAlias: matchedAlias };
+  }
+
+  function handleAssistantSearch(rawQuery) {
+    var query = String(rawQuery || '').trim();
+    var qNorm = norm(query);
+    if (!qNorm) {
+      showAssistantFeedback('confirm', 'Escribe el nombre de una asignatura, un autor o un tema del temario.', []);
+      dom.assistantInput.focus();
+      return;
+    }
+
+    var stopWords = {
+      de: 1, la: 1, el: 1, los: 1, las: 1, y: 1, o: 1, en: 1, para: 1, por: 1,
+      con: 1, del: 1, al: 1, un: 1, una: 1, apuntes: 1, repasar: 1, estudiar: 1,
+      abrir: 1, ver: 1, tema: 1, temas: 1, bloque: 1, test: 1, simulacro: 1,
+      flashcards: 1, tarjetas: 1, glosario: 1, guia: 1, examen: 1
+    };
+
+    var tokens = qNorm.split(' ').filter(function (w) {
+      return w.length >= 2 && !stopWords[w];
+    });
+    if (!tokens.length) tokens = qNorm.split(' ');
+
+    var ranked = SUBJECTS.map(function (s) {
+      return scoreSubjectMatch(qNorm, tokens, s);
+    }).filter(function (r) {
+      return r.score > 0;
+    }).sort(function (a, b) {
+      return b.score - a.score;
+    });
+
+    if (!ranked.length) {
+      showAssistantFeedback(
+        'ambiguous',
+        'No encontré una coincidencia directa para «' + query + '». Elige la asignatura que quieres abrir:',
+        SUBJECTS
+      );
+      return;
+    }
+
+    var top = ranked[0];
+    var closeMatches = ranked.filter(function (r) {
+      if (top.matchedAlias && !r.matchedAlias) return false;
+      return r.score >= top.score - 2 && r.score > 0;
+    });
+
+    if (closeMatches.length === 1 || (top.score >= 10 && ranked.length > 1 && top.score - ranked[1].score >= 5)) {
+      showAssistantFeedback(
+        'confirm',
+        'Abriendo ' + top.subject.title + ' para «' + query + '».',
+        []
+      );
+      openSubject(top.subject.id);
+      return;
+    }
+
+    var candidates = closeMatches.map(function (r) { return r.subject; });
+    showAssistantFeedback(
+      'ambiguous',
+      '«' + query + '» aparece en varias asignaturas. Elige cuál quieres abrir:',
+      candidates
+    );
+  }
+
+  function showAssistantFeedback(tone, message, candidateSubjects) {
+    dom.assistantFeedback.hidden = false;
+    dom.assistantFeedback.setAttribute('data-tone', tone);
+    dom.assistantFeedbackText.textContent = message;
+
+    if (!candidateSubjects || !candidateSubjects.length) {
+      dom.disambigActions.hidden = true;
+      dom.disambigActions.innerHTML = '';
+      return;
+    }
+
+    dom.disambigActions.hidden = false;
+    dom.disambigActions.innerHTML = candidateSubjects.map(function (s) {
+      return '<button type="button" class="btn btn-sm" data-disambig-id="' + s.id + '">' + escapeHtml(s.shortTitle) + '</button>';
+    }).join('');
+
+    Array.prototype.forEach.call(dom.disambigActions.querySelectorAll('[data-disambig-id]'), function (btn) {
+      btn.addEventListener('click', function () {
+        var id = btn.getAttribute('data-disambig-id');
+        var subj = getSubjectById(id);
+        if (subj) {
+          showAssistantFeedback('confirm', 'Abriendo ' + subj.title + '.', []);
+          openSubject(subj.id);
+        }
+      });
+    });
+  }
+
+  /* Navegación App Shell con hash */
+  function getRouteFromHash() {
+    var raw = (window.location.hash || '').replace(/^#/, '').trim().toLowerCase();
+    if (!raw || raw === 'inicio') return 'inicio';
+    return getSubjectById(raw) ? raw : 'inicio';
+  }
+
+  function applyRoute(route) {
+    activeRoute = route;
+    var isHome = route === 'inicio';
+    var subject = isHome ? null : getSubjectById(route);
+
+    document.documentElement.classList.toggle('is-viewer-mode', !isHome);
+    document.body.classList.toggle('is-viewer-mode', !isHome);
+
+    dom.homeView.hidden = !isHome;
+    dom.viewerView.hidden = isHome;
+
+    dom.navPills.forEach(function (pill) {
+      if (pill.getAttribute('data-route') === route) {
+        pill.setAttribute('aria-current', 'page');
+      } else {
+        pill.removeAttribute('aria-current');
+      }
+    });
+
+    if (dom.quickSelect.value !== route) {
+      dom.quickSelect.value = route;
+    }
+
+    if (subject) {
+      if (loadedFrameFile !== subject.file) {
+        loadedFrameFile = subject.file;
+        dom.notesFrame.src = subject.file;
+      }
+      dom.notesFrame.title = subject.title;
+    } else {
+      renderSubjectCards();
+    }
+
+    syncDocumentTitle();
+  }
+
+  function openSubject(id) {
+    if (!getSubjectById(id)) return;
+    var targetHash = '#' + id;
+    if (window.location.hash !== targetHash) {
+      window.location.hash = targetHash;
+    } else {
+      applyRoute(id);
+    }
+  }
+
+  function goHome(focusPlanner) {
+    if (window.location.hash !== '#inicio') {
+      window.location.hash = '#inicio';
+    } else {
+      applyRoute('inicio');
+    }
+    if (focusPlanner) {
+      setTimeout(function () {
+        dom.configurator.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        dom.durationSlider.focus({ preventScroll: true });
+      }, 40);
+    }
+  }
+
+  /* Motor Pomodoro, reloj real y Web Audio API */
+  function savePomodoroState() {
+    try {
+      window.localStorage.setItem(POMODORO_STORAGE_KEY, JSON.stringify(pomo));
+    } catch (err) {
+      /* Silencioso en entornos sin almacenamiento */
+    }
+  }
+
+  function loadPomodoroState() {
+    try {
+      var raw = window.localStorage.getItem(POMODORO_STORAGE_KEY);
+      if (!raw) return;
+      var saved = JSON.parse(raw);
+      if (!saved || saved.version !== 1) return;
+
+      if (RHYTHMS[saved.rhythmId]) pomo.rhythmId = saved.rhythmId;
+      if (typeof saved.totalMinutes === 'number' && saved.totalMinutes >= 30 && saved.totalMinutes <= 240) {
+        pomo.totalMinutes = saved.totalMinutes;
+      }
+      pomo.muted = Boolean(saved.muted);
+
+      if (Array.isArray(saved.blocks) && saved.blocks.length) {
+        pomo.blocks = saved.blocks;
+      } else {
+        pomo.blocks = buildScheduleBlocks(pomo.totalMinutes, pomo.rhythmId);
+      }
+
+      pomo.currentIndex = Math.min(Math.max(0, Number(saved.currentIndex) || 0), pomo.blocks.length - 1);
+      pomo.sessionStartedAtMs = typeof saved.sessionStartedAtMs === 'number' ? saved.sessionStartedAtMs : null;
+      pomo.status = ['idle', 'running', 'paused', 'awaiting_next', 'completed'].indexOf(saved.status) !== -1
+        ? saved.status
+        : 'idle';
+      pomo.pendingAlert = saved.pendingAlert || null;
+
+      if (pomo.status === 'running' && typeof saved.phaseEndAtMs === 'number') {
+        var left = Math.ceil((saved.phaseEndAtMs - Date.now()) / 1000);
+        if (left > 0) {
+          pomo.phaseEndAtMs = saved.phaseEndAtMs;
+          pomo.remainingSec = left;
+        } else {
+          pomo.phaseEndAtMs = null;
+          pomo.remainingSec = 0;
+          completeCurrentPhase(true);
+        }
+      } else if (typeof saved.remainingSec === 'number') {
+        pomo.remainingSec = Math.max(0, saved.remainingSec);
+        pomo.phaseEndAtMs = null;
+      }
+    } catch (err) {
+      pomo = createDefaultPomodoroState();
+    }
+  }
+
+  function ensureAudioContext() {
+    var AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return null;
+    if (!audioCtx) {
+      try {
+        audioCtx = new AudioCtx();
+      } catch (err) {
+        return null;
+      }
+    }
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(function () {});
+    }
+    return audioCtx;
+  }
+
+  function playGentleChime(kind) {
+    if (pomo.muted) return;
+    var ctx = ensureAudioContext();
+    if (!ctx) return;
+
+    var notes = kind === 'to-focus' ? [523.25, 659.25] : [659.25, 523.25];
+    var now = ctx.currentTime;
+
+    notes.forEach(function (freq, idx) {
+      var osc = ctx.createOscillator();
+      var gain = ctx.createGain();
+      var start = now + idx * 0.16;
+
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, start);
+
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(0.11, start + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.55);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(start);
+      osc.stop(start + 0.58);
+    });
+  }
+
+  function requestNotificationPermissionOnStart() {
+    if (!('Notification' in window)) return;
+    if (Notification.permission === 'default') {
+      try {
+        var res = Notification.requestPermission();
+        if (res && typeof res.catch === 'function') {
+          res.catch(function () {});
+        }
+      } catch (err) {
+        /* Degradación silenciosa */
+      }
+    }
+  }
+
+  function sendDesktopNotification(title, body) {
+    if (!('Notification' in window) || Notification.permission !== 'granted') return;
+    try {
+      new Notification(title, { body: body, tag: 'notify-hub-pomodoro' });
+    } catch (err) {
+      /* Silencioso si el navegador bloquea notificaciones */
+    }
+  }
+
+  function startSession() {
+    ensureAudioContext();
+    requestNotificationPermissionOnStart();
+
+    pomo.blocks = buildScheduleBlocks(pomo.totalMinutes, pomo.rhythmId);
+    pomo.currentIndex = 0;
+    pomo.sessionStartedAtMs = Date.now();
+    pomo.pendingAlert = null;
+    startBlockAtIndex(0);
+  }
+
+  function startBlockAtIndex(idx) {
+    var block = pomo.blocks[idx];
+    if (!block) return;
+    pomo.currentIndex = idx;
+    pomo.status = 'running';
+    pomo.remainingSec = block.durationMin * 60;
+    pomo.phaseEndAtMs = Date.now() + pomo.remainingSec * 1000;
+    pomo.pendingAlert = null;
+    startTicking();
+    savePomodoroState();
+    renderAllPomodoroUI();
+  }
+
+  function pauseSession() {
+    if (pomo.status !== 'running') return;
+    pomo.remainingSec = Math.max(0, Math.ceil((pomo.phaseEndAtMs - Date.now()) / 1000));
+    pomo.phaseEndAtMs = null;
+    pomo.status = 'paused';
+    stopTicking();
+    savePomodoroState();
+    renderAllPomodoroUI();
+  }
+
+  function resumeSession() {
+    ensureAudioContext();
+    if (pomo.status !== 'paused') return;
+    pomo.status = 'running';
+    pomo.phaseEndAtMs = Date.now() + Math.max(1, pomo.remainingSec) * 1000;
+    startTicking();
+    savePomodoroState();
+    renderAllPomodoroUI();
+  }
+
+  function resetSession() {
+    stopTicking();
+    var rhythm = RHYTHMS[pomo.rhythmId] || RHYTHMS.deep;
+    pomo.status = 'idle';
+    pomo.sessionStartedAtMs = null;
+    pomo.blocks = buildScheduleBlocks(pomo.totalMinutes, pomo.rhythmId);
+    pomo.currentIndex = 0;
+    pomo.phaseEndAtMs = null;
+    pomo.remainingSec = (pomo.blocks[0] ? pomo.blocks[0].durationMin : rhythm.focusMin) * 60;
+    pomo.pendingAlert = null;
+    savePomodoroState();
+    renderAllPomodoroUI();
+  }
+
+  function skipCurrentPhase() {
+    if (pomo.status === 'idle') return;
+    var nextIdx = pomo.currentIndex + 1;
+    if (nextIdx >= pomo.blocks.length) {
+      pomo.status = 'completed';
+      pomo.phaseEndAtMs = null;
+      pomo.remainingSec = 0;
+      pomo.pendingAlert = {
+        kind: 'completed',
+        title: 'Sesión completada',
+        body: 'Has terminado todos los bloques planificados. Puedes iniciar una nueva sesión cuando quieras.',
+        nextLabel: 'Finalizar sesión'
+      };
+      stopTicking();
+      savePomodoroState();
+      renderAllPomodoroUI();
+      return;
+    }
+    startBlockAtIndex(nextIdx);
+  }
+
+  function completeCurrentPhase(silentRestore) {
+    stopTicking();
+    var finished = pomo.blocks[pomo.currentIndex];
+    var next = pomo.blocks[pomo.currentIndex + 1] || null;
+    var alertInfo;
+
+    if (!next) {
+      pomo.status = 'completed';
+      pomo.remainingSec = 0;
+      pomo.phaseEndAtMs = null;
+      alertInfo = {
+        kind: 'completed',
+        title: 'Sesión completada',
+        body: 'Has completado toda la hoja de ruta prevista. Guarda tu progreso o añade 2 min si estás cerrando un apartado.',
+        nextLabel: 'Finalizar sesión'
+      };
+    } else if (next.type === 'break') {
+      pomo.status = 'awaiting_next';
+      pomo.remainingSec = 0;
+      pomo.phaseEndAtMs = null;
+      alertInfo = {
+        kind: 'to-break',
+        title: 'Bloque ' + finished.index + ' completado',
+        body: 'Descanso de ' + next.durationMin + ' min: levántate de la silla, hidrátate y descansa la vista lejos de la pantalla.',
+        nextLabel: 'Empezar descanso (' + next.durationMin + ' min)'
+      };
+    } else {
+      pomo.status = 'awaiting_next';
+      pomo.remainingSec = 0;
+      pomo.phaseEndAtMs = null;
+      alertInfo = {
+        kind: 'to-focus',
+        title: 'Fin del descanso',
+        body: 'Toca volver al Bloque ' + next.index + ' de foco (' + next.durationMin + ' min). Retoma los apuntes sin distracciones.',
+        nextLabel: 'Empezar Bloque ' + next.index
+      };
+    }
+
+    pomo.pendingAlert = alertInfo;
+    if (!silentRestore) {
+      playGentleChime(alertInfo.kind);
+      sendDesktopNotification(alertInfo.title, alertInfo.body);
+    }
+    savePomodoroState();
+    renderAllPomodoroUI();
+  }
+
+  function proceedFromAlert() {
+    if (!pomo.pendingAlert) return;
+    ensureAudioContext();
+    if (pomo.pendingAlert.kind === 'completed') {
+      resetSession();
+      return;
+    }
+    var nextIdx = pomo.currentIndex + 1;
+    if (nextIdx < pomo.blocks.length) {
+      startBlockAtIndex(nextIdx);
+    } else {
+      resetSession();
+    }
+  }
+
+  function extendCurrentPhaseByTwoMinutes() {
+    ensureAudioContext();
+    pomo.pendingAlert = null;
+    pomo.status = 'running';
+    pomo.remainingSec = 120;
+    pomo.phaseEndAtMs = Date.now() + 120 * 1000;
+    startTicking();
+    savePomodoroState();
+    renderAllPomodoroUI();
+  }
+
+  function startTicking() {
+    stopTicking();
+    tickTimer = window.setInterval(function () {
+      if (pomo.status !== 'running' || !pomo.phaseEndAtMs) {
+        stopTicking();
+        return;
+      }
+      var left = Math.ceil((pomo.phaseEndAtMs - Date.now()) / 1000);
+      if (left <= 0) {
+        pomo.remainingSec = 0;
+        completeCurrentPhase(false);
+      } else {
+        pomo.remainingSec = left;
+        renderHeaderPomodoro();
+        syncDocumentTitle();
+      }
+    }, 1000);
+  }
+
+  function stopTicking() {
+    if (tickTimer) {
+      window.clearInterval(tickTimer);
+      tickTimer = null;
+    }
+  }
+
+  function syncDocumentTitle() {
+    var subject = activeRoute === 'inicio' ? null : getSubjectById(activeRoute);
+    var contextName = subject ? subject.shortTitle : 'Notify Hub';
+
+    if (pomo.status === 'running') {
+      var cur = pomo.blocks[pomo.currentIndex];
+      var phaseLabel = cur && cur.type === 'break' ? 'Descanso' : 'Foco';
+      document.title = formatCountdown(pomo.remainingSec) + ' (' + phaseLabel + ') - ' + contextName;
+    } else if (pomo.status === 'paused') {
+      document.title = 'Pausado ' + formatCountdown(pomo.remainingSec) + ' - ' + contextName;
+    } else if (pomo.status === 'awaiting_next') {
+      document.title = 'Cambio de fase - ' + contextName;
+    } else {
+      document.title = subject ? subject.shortTitle + ' - Notify Hub' : 'Notify Hub';
+    }
+  }
+
+  function renderHeaderPomodoro() {
+    var cur = pomo.blocks[pomo.currentIndex] || { type: 'focus', index: 1, durationMin: 50 };
+    var totalSec = Math.max(1, cur.durationMin * 60);
+    var elapsedRatio = 0;
+
+    if (pomo.status === 'idle') {
+      dom.headerPhaseChip.textContent = 'Sin iniciar';
+      dom.headerPhaseChip.setAttribute('data-phase', 'idle');
+      dom.headerProgressFill.setAttribute('data-mode', 'focus');
+      elapsedRatio = 0;
+    } else if (pomo.status === 'paused') {
+      dom.headerPhaseChip.textContent = cur.type === 'break' ? 'Pausa (descanso)' : 'Pausa B' + cur.index;
+      dom.headerPhaseChip.setAttribute('data-phase', 'paused');
+      dom.headerProgressFill.setAttribute('data-mode', cur.type);
+      elapsedRatio = Math.min(1, Math.max(0, 1 - pomo.remainingSec / totalSec));
+    } else if (pomo.status === 'awaiting_next') {
+      var next = pomo.blocks[pomo.currentIndex + 1];
+      dom.headerPhaseChip.textContent = next && next.type === 'break' ? 'Toca descanso' : 'Toca foco';
+      dom.headerPhaseChip.setAttribute('data-phase', next && next.type === 'break' ? 'break' : 'focus');
+      dom.headerProgressFill.setAttribute('data-mode', cur.type);
+      elapsedRatio = 1;
+    } else if (pomo.status === 'completed') {
+      dom.headerPhaseChip.textContent = 'Completada';
+      dom.headerPhaseChip.setAttribute('data-phase', 'break');
+      dom.headerProgressFill.setAttribute('data-mode', 'break');
+      elapsedRatio = 1;
+    } else {
+      dom.headerPhaseChip.textContent = cur.type === 'break' ? 'Descanso ' + cur.index : 'Foco B' + cur.index;
+      dom.headerPhaseChip.setAttribute('data-phase', cur.type);
+      dom.headerProgressFill.setAttribute('data-mode', cur.type);
+      elapsedRatio = Math.min(1, Math.max(0, 1 - pomo.remainingSec / totalSec));
+    }
+
+    dom.headerClock.textContent = formatCountdown(pomo.remainingSec);
+    dom.headerProgressFill.style.setProperty('--progress', elapsedRatio.toFixed(4));
+
+    if (pomo.status === 'running') {
+      dom.pomoToggleLabel.textContent = 'Pausar';
+      dom.pomoToggleIcon.innerHTML = '<rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect>';
+    } else if (pomo.status === 'paused') {
+      dom.pomoToggleLabel.textContent = 'Reanudar';
+      dom.pomoToggleIcon.innerHTML = '<polygon points="6 4 20 12 6 20 6 4"></polygon>';
+    } else if (pomo.status === 'awaiting_next') {
+      dom.pomoToggleLabel.textContent = 'Siguiente';
+      dom.pomoToggleIcon.innerHTML = '<polygon points="6 4 20 12 6 20 6 4"></polygon>';
+    } else {
+      dom.pomoToggleLabel.textContent = 'Iniciar';
+      dom.pomoToggleIcon.innerHTML = '<polygon points="6 4 20 12 6 20 6 4"></polygon>';
+    }
+
+    var isActive = pomo.status !== 'idle';
+    dom.pomoSkipBtn.disabled = !isActive || pomo.status === 'completed';
+    dom.pomoResetBtn.disabled = !isActive;
+
+    dom.pomoMuteBtn.setAttribute('aria-pressed', String(pomo.muted));
+    dom.pomoMuteBtn.title = pomo.muted ? 'Activar avisos de audio' : 'Silenciar avisos de audio';
+    dom.pomoMuteBtn.setAttribute('aria-label', dom.pomoMuteBtn.title);
+    dom.pomoMuteIcon.innerHTML = pomo.muted
+      ? '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line>'
+      : '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>';
+  }
+
+  function renderConfiguratorAndRoadmap() {
+    var blocks = pomo.status === 'idle'
+      ? buildScheduleBlocks(pomo.totalMinutes, pomo.rhythmId)
+      : pomo.blocks;
+    if (pomo.status === 'idle') {
+      pomo.blocks = blocks;
+      pomo.remainingSec = (blocks[0] ? blocks[0].durationMin : 50) * 60;
+    }
+
+    dom.durationSlider.value = String(pomo.totalMinutes);
+    dom.durationOutput.textContent = formatDurationLabel(pomo.totalMinutes);
+
+    dom.rhythmBtns.forEach(function (btn) {
+      btn.setAttribute('aria-pressed', String(btn.getAttribute('data-rhythm') === pomo.rhythmId));
+    });
+
+    var lockConfig = pomo.status !== 'idle';
+    dom.durationSlider.disabled = lockConfig;
+    dom.rhythmBtns.forEach(function (btn) { btn.disabled = lockConfig; });
+
+    var focusTotal = 0;
+    var breakTotal = 0;
+    var breakCount = 0;
+    blocks.forEach(function (b) {
+      if (b.type === 'focus') focusTotal += b.durationMin;
+      else {
+        breakTotal += b.durationMin;
+        breakCount += 1;
+      }
+    });
+
+    var startMs = pomo.sessionStartedAtMs || Date.now();
+    var cursorMs = startMs;
+    var stripHtml = '';
+    var listHtml = '';
+
+    blocks.forEach(function (b, idx) {
+      var segStart = cursorMs;
+      var segEnd = segStart + b.durationMin * 60000;
+      cursorMs = segEnd;
+
+      var state = 'upcoming';
+      if (pomo.status === 'completed') {
+        state = 'done';
+      } else if (pomo.status !== 'idle') {
+        if (idx < pomo.currentIndex) state = 'done';
+        else if (idx === pomo.currentIndex) state = 'active';
+      }
+
+      stripHtml += '<div class="timeline-seg" style="flex:' + b.durationMin + ' 1 0;" data-type="' + b.type + '" data-state="' + state + '" title="' + escapeHtml(b.label + ' (' + b.durationMin + ' min)') + '"></div>';
+
+      var statusBadge = state === 'active'
+        ? '<span class="roadmap-badge">' + (pomo.status === 'paused' ? 'Pausado' : 'En curso') + '</span>'
+        : '';
+
+      listHtml +=
+        '<li class="roadmap-item" data-type="' + b.type + '" data-state="' + state + '">' +
+          '<span class="roadmap-label">' +
+            '<span>' + escapeHtml(b.label) + '</span>' +
+            statusBadge +
+          '</span>' +
+          '<span class="roadmap-dur">' + b.durationMin + ' min</span>' +
+          '<span class="roadmap-time">' + formatClockHHMM(segStart) + ' a ' + formatClockHHMM(segEnd) + '</span>' +
+        '</li>';
+    });
+
+    dom.summaryWindow.textContent = formatClockHHMM(startMs) + ' a ' + formatClockHHMM(cursorMs);
+    dom.summaryFocus.textContent = formatMinutesHuman(focusTotal);
+    dom.summaryBreaks.textContent = breakCount === 1
+      ? '1 descanso (' + breakTotal + ' min)'
+      : breakCount + ' descansos (' + breakTotal + ' min)';
+    dom.summaryBlockCount.textContent = blocks.length + ' tramos';
+    dom.timelineStrip.innerHTML = stripHtml;
+    dom.roadmapList.innerHTML = listHtml;
+
+    if (pomo.status === 'idle') {
+      dom.startSessionLabel.textContent = 'Iniciar sesión de estudio';
+      dom.resetConfigBtn.hidden = true;
+    } else if (pomo.status === 'running') {
+      dom.startSessionLabel.textContent = 'Pausar sesión en curso';
+      dom.resetConfigBtn.hidden = false;
+    } else if (pomo.status === 'paused') {
+      dom.startSessionLabel.textContent = 'Reanudar sesión';
+      dom.resetConfigBtn.hidden = false;
+    } else if (pomo.status === 'awaiting_next') {
+      dom.startSessionLabel.textContent = pomo.pendingAlert ? pomo.pendingAlert.nextLabel : 'Continuar sesión';
+      dom.resetConfigBtn.hidden = false;
+    } else {
+      dom.startSessionLabel.textContent = 'Iniciar nueva sesión';
+      dom.resetConfigBtn.hidden = false;
+    }
+  }
+
+  function renderPhaseNotice() {
+    if (!pomo.pendingAlert) {
+      dom.phaseNotice.hidden = true;
+      return;
+    }
+    dom.phaseNotice.hidden = false;
+    dom.phaseNotice.setAttribute('data-kind', pomo.pendingAlert.kind);
+    dom.phaseNoticeTitle.textContent = pomo.pendingAlert.title;
+    dom.phaseNoticeBody.textContent = pomo.pendingAlert.body;
+    dom.phaseNextBtn.textContent = pomo.pendingAlert.nextLabel;
+    dom.phaseNextBtn.className = pomo.pendingAlert.kind === 'to-break' ? 'btn btn-emerald' : 'btn btn-primary';
+  }
+
+  function renderAllPomodoroUI() {
+    renderHeaderPomodoro();
+    renderConfiguratorAndRoadmap();
+    renderPhaseNotice();
+    syncDocumentTitle();
+  }
+
+  function bindEvents() {
+    window.addEventListener('hashchange', function () {
+      applyRoute(getRouteFromHash());
+    });
+
+    dom.brandLink.addEventListener('click', function (e) {
+      e.preventDefault();
+      goHome(false);
+    });
+
+    dom.navPills.forEach(function (pill) {
+      pill.addEventListener('click', function (e) {
+        e.preventDefault();
+        openSubject(pill.getAttribute('data-route'));
+      });
+    });
+
+    dom.quickSelect.addEventListener('change', function () {
+      var val = dom.quickSelect.value;
+      if (val === 'inicio') goHome(false);
+      else openSubject(val);
+    });
+
+    dom.assistantForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      handleAssistantSearch(dom.assistantInput.value);
+    });
+
+    dom.promptChips.forEach(function (chip) {
+      chip.addEventListener('click', function () {
+        var q = chip.getAttribute('data-query') || '';
+        dom.assistantInput.value = q;
+        handleAssistantSearch(q);
+      });
+    });
+
+    dom.assistantInput.addEventListener('focus', function () { inputHoveredOrFocused = true; });
+    dom.assistantInput.addEventListener('blur', function () { inputHoveredOrFocused = false; });
+    dom.assistantInput.addEventListener('mouseenter', function () { inputHoveredOrFocused = true; });
+    dom.assistantInput.addEventListener('mouseleave', function () { inputHoveredOrFocused = false; });
+
+    dom.durationSlider.addEventListener('input', function () {
+      if (pomo.status !== 'idle') return;
+      pomo.totalMinutes = Number(dom.durationSlider.value) || 180;
+      savePomodoroState();
+      renderAllPomodoroUI();
+    });
+
+    dom.rhythmBtns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        if (pomo.status !== 'idle') return;
+        var rid = btn.getAttribute('data-rhythm');
+        if (!RHYTHMS[rid]) return;
+        pomo.rhythmId = rid;
+        savePomodoroState();
+        renderAllPomodoroUI();
+      });
+    });
+
+    dom.startSessionBtn.addEventListener('click', function () {
+      if (pomo.status === 'idle' || pomo.status === 'completed') {
+        startSession();
+      } else if (pomo.status === 'running') {
+        pauseSession();
+      } else if (pomo.status === 'paused') {
+        resumeSession();
+      } else if (pomo.status === 'awaiting_next') {
+        proceedFromAlert();
+      }
+    });
+
+    dom.resetConfigBtn.addEventListener('click', resetSession);
+
+    dom.pomoToggleBtn.addEventListener('click', function () {
+      if (pomo.status === 'idle' || pomo.status === 'completed') startSession();
+      else if (pomo.status === 'running') pauseSession();
+      else if (pomo.status === 'paused') resumeSession();
+      else if (pomo.status === 'awaiting_next') proceedFromAlert();
+    });
+
+    dom.pomoSkipBtn.addEventListener('click', skipCurrentPhase);
+    dom.pomoResetBtn.addEventListener('click', resetSession);
+
+    dom.pomoMuteBtn.addEventListener('click', function () {
+      pomo.muted = !pomo.muted;
+      savePomodoroState();
+      renderHeaderPomodoro();
+    });
+
+    dom.pomoEditBtn.addEventListener('click', function () {
+      goHome(true);
+    });
+
+    dom.phaseNextBtn.addEventListener('click', proceedFromAlert);
+    dom.phaseExtendBtn.addEventListener('click', extendCurrentPhaseByTwoMinutes);
+    dom.phaseDismissBtn.addEventListener('click', function () {
+      pomo.pendingAlert = null;
+      savePomodoroState();
+      renderPhaseNotice();
+    });
+
+    dom.notesFrame.addEventListener('load', function () {
+      renderSubjectCards();
+    });
+
+    window.addEventListener('storage', function () {
+      renderSubjectCards();
+    });
+
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden) {
+        if (pomo.status === 'running' && pomo.phaseEndAtMs) {
+          var left = Math.ceil((pomo.phaseEndAtMs - Date.now()) / 1000);
+          if (left <= 0) completeCurrentPhase(false);
+          else pomo.remainingSec = left;
+        }
+        renderSubjectCards();
+        renderAllPomodoroUI();
+      }
+    });
+  }
+
+  function initHeaderHeightObserver() {
+    var update = function () {
+      var h = dom.header ? dom.header.offsetHeight : 60;
+      document.documentElement.style.setProperty('--header-h', h + 'px');
+    };
+    update();
+    if ('ResizeObserver' in window && dom.header) {
+      new ResizeObserver(update).observe(dom.header);
+    } else {
+      window.addEventListener('resize', update);
+    }
+  }
+
+  function initDynamicPlaceholder() {
+    var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) return;
+    placeholderTimer = window.setInterval(function () {
+      if (inputHoveredOrFocused || dom.assistantInput.value.trim() !== '') return;
+      placeholderIdx = (placeholderIdx + 1) % PLACEHOLDERS.length;
+      dom.assistantInput.setAttribute('placeholder', PLACEHOLDERS[placeholderIdx]);
+    }, 4000);
+  }
+
+  function initIdleClockSync() {
+    clockSyncTimer = window.setInterval(function () {
+      if (pomo.status === 'idle' && activeRoute === 'inicio') {
+        renderConfiguratorAndRoadmap();
+      }
+    }, 30000);
+  }
+
+  function init() {
+    loadPomodoroState();
+    initHeaderHeightObserver();
+    bindEvents();
+    renderSubjectCards();
+    renderAllPomodoroUI();
+    applyRoute(getRouteFromHash());
+    if (pomo.status === 'running') {
+      startTicking();
+    }
+    initDynamicPlaceholder();
+    initIdleClockSync();
+  }
+
+  init();
+})();
+  </script>
+</body>
+</html>

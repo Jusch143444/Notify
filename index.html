@@ -2,11 +2,18 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="robots" content="noindex, nofollow">
   <meta name="description" content="Notify Hub: acceso unificado a tus cinco asignaturas, buscador por conceptos y autores, seguimiento de progreso y planificador Pomodoro persistente.">
+  <meta name="theme-color" content="#F8FAFC">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Notify Hub">
   <title>Notify Hub</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234F46E5'/%3E%3Cpath d='M9 22V10h3.2l7.6 8.2V10H23v12h-3.1l-7.7-8.3V22H9z' fill='%23FFFFFF'/%3E%3C/svg%3E">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="apple-touch-icon" href="icon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -58,6 +65,9 @@
 
   --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04);
   --shadow-popover: 0 14px 32px rgba(15, 23, 42, 0.14);
+  --shadow-slider-drag: 0 3px 10px rgba(79, 70, 229, 0.28);
+  --slider-grip: rgba(255, 255, 255, 0.84);
+  --pill-h: 28px;
 
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --dur-micro: 140ms;
@@ -261,6 +271,18 @@ a {
   min-height: 36px;
 }
 
+.pomo-readout[data-phase="focus"] {
+  background-color: var(--accent-soft);
+}
+
+.pomo-readout[data-phase="break"] {
+  background-color: var(--emerald-soft);
+}
+
+.pomo-readout[data-phase="paused"] {
+  background-color: var(--amber-soft);
+}
+
 .pomo-phase-chip {
   display: inline-flex;
   align-items: center;
@@ -420,18 +442,18 @@ a {
   flex-shrink: 0;
 }
 
-/* Vista Inicio: 2 columnas en escritorio, apilada en móvil */
+/* Vista Inicio: 2 columnas igualadas en escritorio, apilada en tablet/móvil */
 .home-view {
   max-width: 1360px;
   margin: 0 auto;
-  padding: var(--space-xl) var(--space-lg) var(--space-2xl);
+  padding: var(--space-lg) var(--space-lg) var(--space-2xl);
 }
 
 .hub-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+  grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr);
   gap: var(--space-lg);
-  align-items: start;
+  align-items: stretch;
 }
 
 .hub-col {
@@ -448,6 +470,12 @@ a {
   padding: var(--space-lg);
   box-shadow: var(--shadow-card);
   min-width: 0;
+}
+
+.planner-card {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
 }
 
 .panel-heading {
@@ -587,6 +615,13 @@ a {
 }
 
 /* Tarjetas de asignaturas (una sola capa, cero anidamiento) */
+.subjects-section {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
 .subjects-header {
   display: flex;
   align-items: baseline;
@@ -603,8 +638,10 @@ a {
 }
 
 .subjects-grid {
+  flex: 1 1 auto;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
   gap: var(--space-sm);
 }
 
@@ -612,8 +649,9 @@ a {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: var(--space-sm);
-  padding: var(--space-md);
+  gap: var(--space-md);
+  padding: 20px;
+  height: 100%;
   background-color: var(--bg-surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
@@ -656,10 +694,6 @@ a {
   white-space: nowrap;
 }
 
-.subject-percent[data-empty="true"] {
-  color: var(--text-secondary);
-}
-
 .subject-desc {
   margin: var(--space-2xs) 0 0;
   font-size: 0.8125rem;
@@ -699,14 +733,14 @@ a {
 
 /* Configurador Pomodoro (columna derecha) */
 .config-block {
-  margin-top: var(--space-lg);
+  margin-top: var(--space-md);
   padding-top: var(--space-md);
   border-top: 1px solid var(--border);
 }
 
 .slider-header {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: var(--space-sm);
 }
@@ -718,26 +752,181 @@ a {
 }
 
 .slider-value {
-  font-size: 1.125rem;
+  display: inline-flex;
+  align-items: center;
+  padding: var(--space-2xs) var(--space-sm);
+  border-radius: var(--radius-pill);
+  background-color: var(--accent-soft);
+  border: 1px solid transparent;
+  font-size: 0.9375rem;
   font-weight: 700;
   color: var(--accent-ink);
   font-variant-numeric: tabular-nums;
+  transition: border-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
 }
 
-.range-slider {
+.slider-value[data-dragging="true"] {
+  border-color: var(--accent);
+  transform: scale(1.03);
+}
+
+/* Slider grueso tipo píldora rellena */
+.pill-slider-shell {
+  margin-top: var(--space-xs);
+}
+
+.pill-slider-shell.is-disabled {
+  opacity: 0.58;
+}
+
+.pill-slider-hit {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 36px;
+}
+
+.pill-slider-track {
+  display: none;
   width: 100%;
-  margin: var(--space-sm) 0 var(--space-xs);
+  height: var(--pill-h);
+  border-radius: var(--radius-pill);
+  background-color: var(--border);
+  position: relative;
+  overflow: hidden;
+  transition: box-shadow var(--dur-micro) var(--ease-out);
+}
+
+.js .pill-slider-track {
+  display: block;
+}
+
+.pill-slider-shell.is-dragging .pill-slider-track {
+  box-shadow: var(--shadow-slider-drag);
+}
+
+.pill-slider-hit:has(.pill-slider-input:focus-visible) .pill-slider-track {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.pill-slider-fill {
+  height: 100%;
+  width: max(var(--pill-h), calc(var(--slider-pct, 0.71429) * 100%));
+  border-radius: var(--radius-pill);
+  background-color: var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: var(--space-xs);
+  transition: background-color var(--dur-micro) var(--ease-out);
+}
+
+.pill-slider-shell:hover:not(.is-disabled) .pill-slider-fill,
+.pill-slider-shell.is-dragging .pill-slider-fill {
+  background-color: var(--accent-hover);
+}
+
+.pill-slider-grip {
+  width: 6px;
+  height: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+
+.pill-slider-grip::before,
+.pill-slider-grip::after {
+  content: "";
+  width: 2px;
+  height: 12px;
+  border-radius: var(--radius-pill);
+  background-color: var(--slider-grip);
+}
+
+.pill-slider-input {
+  width: 100%;
+  margin: 0;
   accent-color: var(--accent);
-  cursor: pointer;
+  cursor: grab;
   touch-action: pan-y;
 }
 
-.slider-ticks {
-  display: flex;
-  justify-content: space-between;
+.js .pill-slider-input {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  opacity: 0;
+  z-index: 2;
+}
+
+.pill-slider-input:active {
+  cursor: grabbing;
+}
+
+.pill-slider-input:disabled {
+  cursor: not-allowed;
+}
+
+.slider-scale {
+  position: relative;
+  height: 24px;
+  margin-top: var(--space-2xs);
   font-size: 0.75rem;
   color: var(--text-secondary);
   font-variant-numeric: tabular-nums;
+  user-select: none;
+}
+
+.scale-mark {
+  position: absolute;
+  top: 0;
+  left: var(--pos);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform: translateX(-50%);
+}
+
+.scale-mark.is-start {
+  transform: none;
+  align-items: flex-start;
+}
+
+.scale-mark.is-end {
+  transform: translateX(-100%);
+  align-items: flex-end;
+}
+
+.scale-tick {
+  width: 2px;
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background-color: var(--border-strong);
+  transition: background-color var(--dur-micro) var(--ease-out);
+}
+
+.scale-mark.is-minor .scale-tick {
+  width: 1px;
+  height: 4px;
+  background-color: var(--border);
+}
+
+.scale-mark[data-reached="true"] .scale-tick {
+  background-color: var(--accent);
+}
+
+.scale-label {
+  margin-top: var(--space-2xs);
+  line-height: 1.15;
+  white-space: nowrap;
+  transition: color var(--dur-micro) var(--ease-out);
+}
+
+.scale-mark[data-current="true"] .scale-label {
+  color: var(--accent-ink);
+  font-weight: 600;
 }
 
 .rhythm-grid {
@@ -791,7 +980,15 @@ a {
   color: var(--accent-ink);
 }
 
-/* Diagrama visual interactivo de sesión */
+/* Diagrama visual interactivo de sesión (donut SVG + lista compacta) */
+.roadmap-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+
 .roadmap-summary {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -800,7 +997,7 @@ a {
 }
 
 .roadmap-stat {
-  padding: var(--space-sm);
+  padding: var(--space-xs) var(--space-sm);
   border-radius: var(--radius-sm);
   background-color: var(--bg-subtle);
   min-width: 0;
@@ -815,26 +1012,18 @@ a {
 .stat-value {
   display: block;
   margin-top: var(--space-2xs);
-  font-size: 0.9375rem;
+  font-size: 0.875rem;
   font-weight: 700;
   color: var(--text-primary);
   font-variant-numeric: tabular-nums;
 }
 
-.timeline-bar-legend {
-  margin-top: var(--space-md);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-sm);
-  font-size: 0.8125rem;
-  color: var(--text-secondary);
-}
-
 .legend-group {
   display: flex;
   align-items: center;
-  gap: var(--space-md);
+  gap: var(--space-sm);
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
 }
 
 .legend-item {
@@ -844,8 +1033,8 @@ a {
 }
 
 .legend-swatch {
-  width: 12px;
-  height: 12px;
+  width: 10px;
+  height: 10px;
   border-radius: 3px;
   background-color: var(--accent);
   flex-shrink: 0;
@@ -855,44 +1044,137 @@ a {
   background-color: var(--emerald);
 }
 
-.timeline-strip {
-  margin-top: var(--space-xs);
-  display: flex;
-  align-items: stretch;
-  gap: 2px;
-  padding: var(--space-2xs);
-  border-radius: var(--radius-sm);
-  background-color: var(--bg-subtle);
-  height: 36px;
+.roadmap-body {
+  margin-top: var(--space-md);
+  display: grid;
+  grid-template-columns: 164px minmax(0, 1fr);
+  gap: var(--space-md);
+  align-items: center;
 }
 
-.timeline-seg {
-  min-width: 6px;
-  border-radius: var(--space-2xs);
-  background-color: var(--accent);
-  opacity: 0.82;
+.donut-wrap {
+  position: relative;
+  width: 164px;
+  height: 164px;
+  margin: 0 auto;
+  flex-shrink: 0;
+}
+
+.donut-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.donut-arc {
+  fill: var(--accent);
+  opacity: 0.9;
+  cursor: pointer;
+  transform-origin: 100px 100px;
   transition: opacity var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
 }
 
-.timeline-seg[data-type="break"] {
-  background-color: var(--emerald);
+.donut-arc[data-type="break"] {
+  fill: var(--emerald);
 }
 
-.timeline-seg[data-state="done"] {
-  opacity: 0.35;
+.donut-arc[data-state="done"] {
+  opacity: 0.3;
 }
 
-.timeline-seg[data-state="active"] {
+.donut-arc[data-state="active"] {
   opacity: 1;
-  outline: 2px solid var(--text-primary);
-  outline-offset: 1px;
+  transform: scale(1.035);
+  stroke: var(--text-primary);
+  stroke-width: 1.5px;
+}
+
+.donut-arc:hover,
+.donut-arc[data-highlighted="true"] {
+  opacity: 1;
+  transform: scale(1.045);
+}
+
+.donut-center {
+  position: absolute;
+  inset: 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  pointer-events: none;
+  gap: 0;
+}
+
+.donut-center-primary {
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.donut-center-sub {
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--accent-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.donut-center-sub[data-tone="break"] {
+  color: var(--emerald-ink);
+}
+
+.donut-center-meta {
+  font-size: 0.6875rem;
+  line-height: 1.2;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.roadmap-side {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.donut-detail {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-subtle);
+  font-size: 0.8125rem;
+  min-height: 36px;
+}
+
+.donut-detail-title {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.donut-detail-cell {
+  padding-left: var(--space-xs);
+  border-left: 1px solid var(--border-strong);
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .roadmap-list {
   list-style: none;
-  margin: var(--space-md) 0 0;
+  margin: 0;
   padding: 0;
-  max-height: 248px;
+  max-height: 164px;
   overflow-y: auto;
   border-top: 1px solid var(--border);
 }
@@ -901,10 +1183,12 @@ a {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto auto;
   align-items: center;
-  gap: var(--space-sm);
-  padding: var(--space-xs) var(--space-xs);
+  gap: var(--space-xs);
+  padding: var(--space-xs);
   border-bottom: 1px solid var(--border);
-  font-size: 0.875rem;
+  font-size: 0.8125rem;
+  cursor: pointer;
+  transition: background-color var(--dur-micro) var(--ease-out);
 }
 
 .roadmap-item[data-type="break"] {
@@ -913,7 +1197,7 @@ a {
 }
 
 .roadmap-item[data-state="done"] {
-  opacity: 0.55;
+  opacity: 0.52;
 }
 
 .roadmap-item[data-state="active"] {
@@ -927,18 +1211,28 @@ a {
   color: var(--emerald-ink);
 }
 
+.roadmap-item[data-highlighted="true"] {
+  background-color: var(--accent-soft);
+  color: var(--accent-ink);
+}
+
+.roadmap-item[data-type="break"][data-highlighted="true"] {
+  background-color: var(--emerald-soft);
+  color: var(--emerald-ink);
+}
+
 .roadmap-label {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-xs);
+  gap: var(--space-2xs);
   min-width: 0;
 }
 
 .roadmap-badge {
   display: inline-block;
-  padding: 2px var(--space-xs);
+  padding: 0 var(--space-xs);
   border-radius: var(--radius-pill);
-  font-size: 0.75rem;
+  font-size: 0.6875rem;
   font-weight: 600;
   background-color: var(--accent-soft);
   color: var(--accent-ink);
@@ -951,13 +1245,14 @@ a {
 
 .roadmap-dur {
   color: var(--text-secondary);
-  font-size: 0.8125rem;
+  font-size: 0.75rem;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
 .roadmap-item[data-type="break"] .roadmap-dur,
-.roadmap-item[data-state="active"] .roadmap-dur {
+.roadmap-item[data-state="active"] .roadmap-dur,
+.roadmap-item[data-highlighted="true"] .roadmap-dur {
   color: inherit;
 }
 
@@ -968,18 +1263,29 @@ a {
 }
 
 .session-cta-row {
-  margin-top: var(--space-lg);
+  margin-top: auto;
+  padding-top: var(--space-md);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-sm);
+  gap: var(--space-xs);
 }
 
 .btn-launch {
-  flex: 1 1 220px;
+  flex: 1 1 200px;
   min-height: 44px;
   padding: var(--space-sm) var(--space-lg);
   font-size: 0.9375rem;
+}
+
+.wake-lock-btn {
+  color: var(--text-secondary);
+}
+
+.wake-lock-btn[aria-pressed="true"] {
+  background-color: var(--emerald-soft);
+  border-color: var(--emerald-border);
+  color: var(--emerald-ink);
 }
 
 /* Visor integrado a pantalla completa */
@@ -1048,7 +1354,7 @@ a {
   gap: var(--space-xs);
 }
 
-/* Adaptación responsive (tablet y móvil 390px) */
+/* Adaptación responsive y táctil (escritorio, tablet vertical y móvil) */
 @media (max-width: 1239px) {
   .nav-pills {
     display: none;
@@ -1059,33 +1365,129 @@ a {
   }
 }
 
-@media (max-width: 979px) {
+@media (max-width: 1023px) {
   .hub-grid {
     grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .subjects-grid {
+    grid-auto-rows: auto;
   }
 }
 
-@media (max-width: 720px) {
-  .header-inner {
-    flex-wrap: wrap;
+@media (pointer: coarse) {
+  .btn,
+  .btn-sm,
+  .btn-icon,
+  .btn-icon.btn-sm,
+  .brand-link,
+  .nav-pill,
+  .subject-select,
+  .prompt-chip,
+  .rhythm-btn,
+  .pill-slider-hit {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  .prompt-chip {
     padding: var(--space-xs) var(--space-md);
+  }
+}
+
+@media (max-width: 899px) {
+  .app-header {
+    max-height: 52px;
+  }
+
+  .header-inner {
+    flex-wrap: nowrap;
+    height: 51px;
+    min-height: 51px;
+    max-height: 51px;
+    padding: 0 var(--space-sm);
     gap: var(--space-xs);
   }
 
   .header-left {
-    width: 100%;
-    justify-content: space-between;
+    gap: var(--space-xs);
+  }
+
+  .brand-link {
+    min-height: 44px;
+    min-width: 44px;
+    padding: var(--space-2xs) var(--space-xs);
+  }
+
+  .subject-select-wrap {
+    max-width: 240px;
+  }
+
+  .subject-select {
+    min-height: 44px;
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+
+  .header-pomodoro {
+    gap: var(--space-xs);
+  }
+
+  .pomo-readout {
+    min-height: 40px;
+    padding: var(--space-2xs) var(--space-xs);
+  }
+
+  .btn-toggle-label {
+    display: none;
+  }
+
+  #pomoToggleBtn {
+    width: 44px;
+    padding: 0;
+  }
+
+  .btn,
+  .btn-sm,
+  .btn-icon,
+  .btn-icon.btn-sm,
+  .prompt-chip,
+  .rhythm-btn,
+  .pill-slider-hit {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+
+@media (max-width: 639px) {
+  .brand-text {
+    display: none;
+  }
+
+  .brand-link {
+    padding: 0;
+    justify-content: center;
   }
 
   .subject-select-wrap {
     max-width: none;
   }
 
-  .header-pomodoro {
-    width: 100%;
-    justify-content: space-between;
-    padding-top: var(--space-2xs);
-    border-top: 1px solid var(--border);
+  .pomo-phase-chip {
+    display: none;
+  }
+
+  .pomo-secondary-btn {
+    display: none;
+  }
+
+  .pomo-time-stack {
+    min-width: 52px;
+  }
+
+  .mini-progress-track {
+    width: 52px;
   }
 
   .home-view {
@@ -1108,6 +1510,10 @@ a {
     grid-template-columns: minmax(0, 1fr);
   }
 
+  .roadmap-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .assistant-form {
     flex-direction: column;
   }
@@ -1125,16 +1531,8 @@ a {
 }
 
 @media (max-width: 420px) {
-  .pomo-time-stack {
-    min-width: 56px;
-  }
-
-  .mini-progress-track {
-    width: 56px;
-  }
-
-  .btn-toggle-label {
-    display: none;
+  .slider-scale {
+    font-size: 0.6875rem;
   }
 }
 
@@ -1158,7 +1556,7 @@ a {
               <path d="M5 19V5l14 14V5"></path>
             </svg>
           </span>
-          <span>Notify</span>
+          <span class="brand-text">Notify</span>
         </a>
 
         <nav class="nav-pills" id="headerNavPills" aria-label="Asignaturas">
@@ -1183,7 +1581,7 @@ a {
       </div>
 
       <div class="header-pomodoro" aria-label="Consola Pomodoro">
-        <div class="pomo-readout">
+        <div class="pomo-readout" id="headerReadout" data-phase="idle">
           <span class="pomo-phase-chip" id="headerPhaseChip" data-phase="idle">Sin iniciar</span>
           <div class="pomo-time-stack">
             <span class="pomo-clock tabular" id="headerClock">50:00</span>
@@ -1201,21 +1599,21 @@ a {
             <span class="btn-toggle-label" id="pomoToggleLabel">Iniciar</span>
           </button>
 
-          <button type="button" class="btn btn-icon btn-sm" id="pomoSkipBtn" title="Saltar fase actual" aria-label="Saltar fase actual" disabled>
+          <button type="button" class="btn btn-icon btn-sm pomo-secondary-btn" id="pomoSkipBtn" title="Saltar fase actual" aria-label="Saltar fase actual" disabled>
             <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <polygon points="5 4 15 12 5 20 5 4"></polygon>
               <line x1="19" y1="5" x2="19" y2="19"></line>
             </svg>
           </button>
 
-          <button type="button" class="btn btn-icon btn-sm" id="pomoResetBtn" title="Reiniciar sesión" aria-label="Reiniciar sesión" disabled>
+          <button type="button" class="btn btn-icon btn-sm pomo-secondary-btn" id="pomoResetBtn" title="Reiniciar sesión" aria-label="Reiniciar sesión" disabled>
             <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <polyline points="1 4 1 10 7 10"></polyline>
               <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
             </svg>
           </button>
 
-          <button type="button" class="btn btn-icon btn-sm" id="pomoMuteBtn" title="Silenciar avisos de audio" aria-label="Silenciar avisos de audio" aria-pressed="false">
+          <button type="button" class="btn btn-icon btn-sm pomo-secondary-btn" id="pomoMuteBtn" title="Silenciar avisos de audio" aria-label="Silenciar avisos de audio" aria-pressed="false">
             <svg class="icon-sm" id="pomoMuteIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
               <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
@@ -1280,7 +1678,7 @@ a {
           </div>
         </section>
 
-        <section aria-labelledby="subjectsHeading">
+        <section class="subjects-section" aria-labelledby="subjectsHeading">
           <div class="subjects-header">
             <h2 class="section-heading" id="subjectsHeading">Tus asignaturas</h2>
             <p class="subjects-summary tabular" id="subjectsSummary">5 guías disponibles</p>
@@ -1290,7 +1688,7 @@ a {
       </div>
 
       <div class="hub-col">
-        <section class="surface-card" id="pomodoroConfigurator" aria-labelledby="plannerHeading">
+        <section class="surface-card planner-card" id="pomodoroConfigurator" aria-labelledby="plannerHeading">
           <h2 class="section-heading" id="plannerHeading">Planificador de sesión</h2>
           <p class="panel-lead">Ajusta la duración total y el ritmo para ver tus bloques de foco, descansos y hora estimada de fin.</p>
 
@@ -1299,20 +1697,55 @@ a {
               <label class="field-label" for="durationSlider">Duración total</label>
               <span class="slider-value tabular" id="durationOutput">3 h (180 min)</span>
             </div>
-            <input
-              type="range"
-              id="durationSlider"
-              class="range-slider"
-              min="30"
-              max="240"
-              step="15"
-              value="180"
-            >
-            <div class="slider-ticks" aria-hidden="true">
-              <span>30 min</span>
-              <span>2 h</span>
-              <span>3 h</span>
-              <span>4 h</span>
+
+            <div class="pill-slider-shell" id="pillSliderShell">
+              <div class="pill-slider-hit">
+                <div class="pill-slider-track" aria-hidden="true">
+                  <div class="pill-slider-fill" id="durationSliderFill">
+                    <span class="pill-slider-grip"></span>
+                  </div>
+                </div>
+                <input
+                  type="range"
+                  id="durationSlider"
+                  class="pill-slider-input"
+                  min="30"
+                  max="240"
+                  step="15"
+                  value="180"
+                >
+              </div>
+              <div class="slider-scale" id="sliderScale" aria-hidden="true">
+                <span class="scale-mark is-start" data-min="30" style="--pos:0%;">
+                  <span class="scale-tick"></span>
+                  <span class="scale-label">30 min</span>
+                </span>
+                <span class="scale-mark" data-min="60" style="--pos:14.2857%;">
+                  <span class="scale-tick"></span>
+                  <span class="scale-label">1 h</span>
+                </span>
+                <span class="scale-mark is-minor" data-min="90" style="--pos:28.5714%;">
+                  <span class="scale-tick"></span>
+                </span>
+                <span class="scale-mark" data-min="120" style="--pos:42.8571%;">
+                  <span class="scale-tick"></span>
+                  <span class="scale-label">2 h</span>
+                </span>
+                <span class="scale-mark is-minor" data-min="150" style="--pos:57.1429%;">
+                  <span class="scale-tick"></span>
+                </span>
+                <span class="scale-mark" data-min="180" style="--pos:71.4286%;">
+                  <span class="scale-tick"></span>
+                  <span class="scale-label">3 h</span>
+                </span>
+                <span class="scale-mark is-minor" data-min="210" style="--pos:85.7143%;">
+                  <span class="scale-tick"></span>
+                </span>
+                <span class="scale-mark is-end" data-min="240" style="--pos:100%;">
+                  <span class="scale-tick"></span>
+                  <span class="scale-label">4 h</span>
+                </span>
+              </div>
             </div>
           </div>
 
@@ -1335,7 +1768,20 @@ a {
           </div>
 
           <div class="config-block">
-            <span class="field-label">Hoja de ruta en tiempo real</span>
+            <div class="roadmap-head">
+              <span class="field-label">Hoja de ruta en tiempo real</span>
+              <div class="legend-group">
+                <span class="legend-item">
+                  <span class="legend-swatch" aria-hidden="true"></span>
+                  <span>Foco</span>
+                </span>
+                <span class="legend-item">
+                  <span class="legend-swatch legend-swatch-break" aria-hidden="true"></span>
+                  <span>Descanso</span>
+                </span>
+                <span class="tabular" id="summaryBlockCount">0 tramos</span>
+              </div>
+            </div>
 
             <div class="roadmap-summary">
               <div class="roadmap-stat">
@@ -1352,23 +1798,28 @@ a {
               </div>
             </div>
 
-            <div class="timeline-bar-legend">
-              <div class="legend-group">
-                <span class="legend-item">
-                  <span class="legend-swatch" aria-hidden="true"></span>
-                  <span>Foco</span>
-                </span>
-                <span class="legend-item">
-                  <span class="legend-swatch legend-swatch-break" aria-hidden="true"></span>
-                  <span>Descanso</span>
-                </span>
+            <div class="roadmap-body">
+              <div class="donut-wrap">
+                <svg class="donut-svg" id="sessionDonutSvg" viewBox="0 0 200 200" role="group" aria-label="Distribución circular de bloques de foco y descanso"></svg>
+                <div class="donut-center" aria-live="polite">
+                  <span class="donut-center-primary tabular" id="donutCenterPrimary">3 h</span>
+                  <span class="donut-center-sub tabular" id="donutCenterSub" data-tone="focus">150 min foco</span>
+                  <span class="donut-center-meta tabular" id="donutCenterMeta">5 tramos</span>
+                </div>
               </div>
-              <span class="tabular" id="summaryBlockCount">0 tramos</span>
+
+              <div class="roadmap-side">
+                <div class="donut-detail" id="donutDetailBar" aria-live="polite">
+                  <span class="donut-detail-title">
+                    <span class="legend-swatch" id="donutDetailSwatch" aria-hidden="true"></span>
+                    <span id="donutDetailLabel">Bloque 1 de foco</span>
+                  </span>
+                  <span class="donut-detail-cell tabular" id="donutDetailDur">50 min</span>
+                  <span class="donut-detail-cell tabular" id="donutDetailWindow">--:-- a --:--</span>
+                </div>
+                <ol class="roadmap-list" id="roadmapList"></ol>
+              </div>
             </div>
-
-            <div class="timeline-strip" id="timelineStrip" aria-label="Distribución proporcional de bloques de estudio y descanso"></div>
-
-            <ol class="roadmap-list" id="roadmapList"></ol>
           </div>
 
           <div class="session-cta-row">
@@ -1379,6 +1830,20 @@ a {
               <span id="startSessionLabel">Iniciar sesión de estudio</span>
             </button>
             <button type="button" class="btn" id="resetConfigBtn" hidden>Detener sesión activa</button>
+            <button type="button" class="btn btn-sm wake-lock-btn" id="wakeLockBtn" aria-pressed="false" title="Evitar que la pantalla se apague durante el estudio">
+              <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="4"></circle>
+                <line x1="12" y1="2" x2="12" y2="4"></line>
+                <line x1="12" y1="20" x2="12" y2="22"></line>
+                <line x1="4.93" y1="4.93" x2="6.34" y2="6.34"></line>
+                <line x1="17.66" y1="17.66" x2="19.07" y2="19.07"></line>
+                <line x1="2" y1="12" x2="4" y2="12"></line>
+                <line x1="20" y1="12" x2="22" y2="12"></line>
+                <line x1="4.93" y1="19.07" x2="6.34" y2="17.66"></line>
+                <line x1="17.66" y1="6.34" x2="19.07" y2="4.93"></line>
+              </svg>
+              <span id="wakeLockLabel">Mantener pantalla activa</span>
+            </button>
           </div>
         </section>
       </div>
@@ -1598,19 +2063,32 @@ a {
     subjectsSummary: document.getElementById('subjectsSummary'),
 
     durationSlider: document.getElementById('durationSlider'),
+    durationSliderFill: document.getElementById('durationSliderFill'),
+    pillSliderShell: document.getElementById('pillSliderShell'),
+    scaleMarks: Array.prototype.slice.call(document.querySelectorAll('.scale-mark')),
     durationOutput: document.getElementById('durationOutput'),
     rhythmBtns: Array.prototype.slice.call(document.querySelectorAll('.rhythm-btn')),
     summaryWindow: document.getElementById('summaryWindow'),
     summaryFocus: document.getElementById('summaryFocus'),
     summaryBreaks: document.getElementById('summaryBreaks'),
     summaryBlockCount: document.getElementById('summaryBlockCount'),
-    timelineStrip: document.getElementById('timelineStrip'),
+    donutSvg: document.getElementById('sessionDonutSvg'),
+    donutCenterPrimary: document.getElementById('donutCenterPrimary'),
+    donutCenterSub: document.getElementById('donutCenterSub'),
+    donutCenterMeta: document.getElementById('donutCenterMeta'),
+    donutDetailSwatch: document.getElementById('donutDetailSwatch'),
+    donutDetailLabel: document.getElementById('donutDetailLabel'),
+    donutDetailDur: document.getElementById('donutDetailDur'),
+    donutDetailWindow: document.getElementById('donutDetailWindow'),
     roadmapList: document.getElementById('roadmapList'),
     startSessionBtn: document.getElementById('startSessionBtn'),
     startSessionLabel: document.getElementById('startSessionLabel'),
     resetConfigBtn: document.getElementById('resetConfigBtn'),
+    wakeLockBtn: document.getElementById('wakeLockBtn'),
+    wakeLockLabel: document.getElementById('wakeLockLabel'),
     configurator: document.getElementById('pomodoroConfigurator'),
 
+    headerReadout: document.getElementById('headerReadout'),
     headerPhaseChip: document.getElementById('headerPhaseChip'),
     headerClock: document.getElementById('headerClock'),
     headerProgressFill: document.getElementById('headerProgressFill'),
@@ -1639,6 +2117,13 @@ a {
   var placeholderTimer = null;
   var placeholderIdx = 0;
   var inputHoveredOrFocused = false;
+  var scheduleMeta = [];
+  var lastFocusTotal = 150;
+  var hoveredBlockIdx = null;
+  var pinnedBlockIdx = null;
+  var wakeLockSentinel = null;
+  var wakeLockDesired = false;
+  var wakeLockSupported = Boolean(navigator.wakeLock && typeof navigator.wakeLock.request === 'function');
 
   var pomo = createDefaultPomodoroState();
 
@@ -1857,12 +2342,15 @@ a {
       }
 
       var cardClass = i === SUBJECTS.length - 1 ? 'subject-card subject-card-wide' : 'subject-card';
+      var percentHtml = reviewed > 0
+        ? '<span class="subject-percent tabular">' + pct + '%</span>'
+        : '';
       html +=
         '<button type="button" class="' + cardClass + '" data-open-subject="' + s.id + '">' +
           '<div>' +
             '<div class="subject-top">' +
               '<h3 class="subject-title">' + escapeHtml(s.title) + '</h3>' +
-              '<span class="subject-percent" data-empty="' + (!hasAny) + '">' + (hasAny ? pct + '%' : 'Nuevo') + '</span>' +
+              percentHtml +
             '</div>' +
             '<p class="subject-desc">' + escapeHtml(s.description) + '</p>' +
           '</div>' +
@@ -2109,12 +2597,69 @@ a {
     }
   }
 
-  /* Motor Pomodoro, reloj real y Web Audio API */
+  /* Motor Pomodoro, reloj real, Screen Wake Lock y Web Audio API */
   function savePomodoroState() {
     try {
+      pomo.lastSavedAtMs = Date.now();
       window.localStorage.setItem(POMODORO_STORAGE_KEY, JSON.stringify(pomo));
     } catch (err) {
       /* Silencioso en entornos sin almacenamiento */
+    }
+  }
+
+  function syncWakeLockUI() {
+    if (!dom.wakeLockBtn) return;
+    if (!wakeLockSupported) {
+      dom.wakeLockBtn.hidden = true;
+      return;
+    }
+    var active = Boolean(wakeLockDesired && wakeLockSentinel);
+    dom.wakeLockBtn.setAttribute('aria-pressed', String(active));
+    if (dom.wakeLockLabel) {
+      dom.wakeLockLabel.textContent = active ? 'Pantalla activa' : 'Mantener pantalla activa';
+    }
+  }
+
+  function requestScreenWakeLock() {
+    if (!wakeLockSupported) return;
+    try {
+      navigator.wakeLock.request('screen').then(function (sentinel) {
+        if (!wakeLockDesired) {
+          sentinel.release().catch(function () {});
+          return;
+        }
+        wakeLockSentinel = sentinel;
+        syncWakeLockUI();
+        sentinel.addEventListener('release', function () {
+          if (wakeLockSentinel === sentinel) {
+            wakeLockSentinel = null;
+          }
+          syncWakeLockUI();
+        });
+      }).catch(function () {
+        wakeLockSentinel = null;
+        wakeLockDesired = false;
+        syncWakeLockUI();
+      });
+    } catch (err) {
+      wakeLockSentinel = null;
+      wakeLockDesired = false;
+      syncWakeLockUI();
+    }
+  }
+
+  function toggleScreenWakeLock() {
+    if (!wakeLockSupported) return;
+    if (wakeLockDesired) {
+      wakeLockDesired = false;
+      if (wakeLockSentinel) {
+        wakeLockSentinel.release().catch(function () {});
+        wakeLockSentinel = null;
+      }
+      syncWakeLockUI();
+    } else {
+      wakeLockDesired = true;
+      requestScreenWakeLock();
     }
   }
 
@@ -2145,14 +2690,15 @@ a {
       pomo.pendingAlert = saved.pendingAlert || null;
 
       if (pomo.status === 'running' && typeof saved.phaseEndAtMs === 'number') {
-        var left = Math.ceil((saved.phaseEndAtMs - Date.now()) / 1000);
+        var deltaMs = saved.phaseEndAtMs - Date.now();
+        var left = Math.ceil(deltaMs / 1000);
         if (left > 0) {
           pomo.phaseEndAtMs = saved.phaseEndAtMs;
           pomo.remainingSec = left;
         } else {
           pomo.phaseEndAtMs = null;
           pomo.remainingSec = 0;
-          completeCurrentPhase(true);
+          completeCurrentPhase(true, Math.max(0, Math.floor(-deltaMs / 1000)));
         }
       } else if (typeof saved.remainingSec === 'number') {
         pomo.remainingSec = Math.max(0, saved.remainingSec);
@@ -2308,10 +2854,13 @@ a {
     startBlockAtIndex(nextIdx);
   }
 
-  function completeCurrentPhase(silentRestore) {
+  function completeCurrentPhase(silentRestore, overdueSec) {
     stopTicking();
-    var finished = pomo.blocks[pomo.currentIndex];
+    var finished = pomo.blocks[pomo.currentIndex] || { index: 1, type: 'focus', durationMin: 25 };
     var next = pomo.blocks[pomo.currentIndex + 1] || null;
+    var lockNote = (typeof overdueSec === 'number' && overdueSec >= 15)
+      ? ' El tramo terminó hace ' + formatMinutesHuman(Math.max(1, Math.round(overdueSec / 60))) + ' mientras la pantalla estaba inactiva.'
+      : '';
     var alertInfo;
 
     if (!next) {
@@ -2321,7 +2870,7 @@ a {
       alertInfo = {
         kind: 'completed',
         title: 'Sesión completada',
-        body: 'Has completado toda la hoja de ruta prevista. Guarda tu progreso o añade 2 min si estás cerrando un apartado.',
+        body: 'Has completado toda la hoja de ruta prevista.' + lockNote + ' Guarda tu progreso o añade 2 min si estás cerrando un apartado.',
         nextLabel: 'Finalizar sesión'
       };
     } else if (next.type === 'break') {
@@ -2331,7 +2880,7 @@ a {
       alertInfo = {
         kind: 'to-break',
         title: 'Bloque ' + finished.index + ' completado',
-        body: 'Descanso de ' + next.durationMin + ' min: levántate de la silla, hidrátate y descansa la vista lejos de la pantalla.',
+        body: 'Descanso de ' + next.durationMin + ' min: levántate de la silla, hidrátate y descansa la vista lejos de la pantalla.' + lockNote,
         nextLabel: 'Empezar descanso (' + next.durationMin + ' min)'
       };
     } else {
@@ -2341,7 +2890,7 @@ a {
       alertInfo = {
         kind: 'to-focus',
         title: 'Fin del descanso',
-        body: 'Toca volver al Bloque ' + next.index + ' de foco (' + next.durationMin + ' min). Retoma los apuntes sin distracciones.',
+        body: 'Toca volver al Bloque ' + next.index + ' de foco (' + next.durationMin + ' min). Retoma los apuntes sin distracciones.' + lockNote,
         nextLabel: 'Empezar Bloque ' + next.index
       };
     }
@@ -2388,16 +2937,34 @@ a {
         stopTicking();
         return;
       }
-      var left = Math.ceil((pomo.phaseEndAtMs - Date.now()) / 1000);
+      var deltaMs = pomo.phaseEndAtMs - Date.now();
+      var left = Math.ceil(deltaMs / 1000);
       if (left <= 0) {
         pomo.remainingSec = 0;
-        completeCurrentPhase(false);
+        completeCurrentPhase(false, Math.max(0, Math.floor(-deltaMs / 1000)));
       } else {
         pomo.remainingSec = left;
         renderHeaderPomodoro();
+        updateDonutCenterReadout();
         syncDocumentTitle();
       }
     }, 1000);
+  }
+
+  function syncPomodoroWithWallClock() {
+    if (pomo.status === 'running' && typeof pomo.phaseEndAtMs === 'number') {
+      var deltaMs = pomo.phaseEndAtMs - Date.now();
+      var left = Math.ceil(deltaMs / 1000);
+      if (left <= 0) {
+        pomo.remainingSec = 0;
+        completeCurrentPhase(false, Math.max(0, Math.floor(-deltaMs / 1000)));
+        return;
+      }
+      pomo.remainingSec = left;
+      startTicking();
+    }
+    renderSubjectCards();
+    renderAllPomodoroUI();
   }
 
   function stopTicking() {
@@ -2429,32 +2996,37 @@ a {
     var totalSec = Math.max(1, cur.durationMin * 60);
     var elapsedRatio = 0;
 
+    var activePhaseAttr = 'idle';
     if (pomo.status === 'idle') {
       dom.headerPhaseChip.textContent = 'Sin iniciar';
-      dom.headerPhaseChip.setAttribute('data-phase', 'idle');
+      activePhaseAttr = 'idle';
       dom.headerProgressFill.setAttribute('data-mode', 'focus');
       elapsedRatio = 0;
     } else if (pomo.status === 'paused') {
       dom.headerPhaseChip.textContent = cur.type === 'break' ? 'Pausa (descanso)' : 'Pausa B' + cur.index;
-      dom.headerPhaseChip.setAttribute('data-phase', 'paused');
+      activePhaseAttr = 'paused';
       dom.headerProgressFill.setAttribute('data-mode', cur.type);
       elapsedRatio = Math.min(1, Math.max(0, 1 - pomo.remainingSec / totalSec));
     } else if (pomo.status === 'awaiting_next') {
       var next = pomo.blocks[pomo.currentIndex + 1];
       dom.headerPhaseChip.textContent = next && next.type === 'break' ? 'Toca descanso' : 'Toca foco';
-      dom.headerPhaseChip.setAttribute('data-phase', next && next.type === 'break' ? 'break' : 'focus');
+      activePhaseAttr = next && next.type === 'break' ? 'break' : 'focus';
       dom.headerProgressFill.setAttribute('data-mode', cur.type);
       elapsedRatio = 1;
     } else if (pomo.status === 'completed') {
       dom.headerPhaseChip.textContent = 'Completada';
-      dom.headerPhaseChip.setAttribute('data-phase', 'break');
+      activePhaseAttr = 'break';
       dom.headerProgressFill.setAttribute('data-mode', 'break');
       elapsedRatio = 1;
     } else {
       dom.headerPhaseChip.textContent = cur.type === 'break' ? 'Descanso ' + cur.index : 'Foco B' + cur.index;
-      dom.headerPhaseChip.setAttribute('data-phase', cur.type);
+      activePhaseAttr = cur.type;
       dom.headerProgressFill.setAttribute('data-mode', cur.type);
       elapsedRatio = Math.min(1, Math.max(0, 1 - pomo.remainingSec / totalSec));
+    }
+    dom.headerPhaseChip.setAttribute('data-phase', activePhaseAttr);
+    if (dom.headerReadout) {
+      dom.headerReadout.setAttribute('data-phase', activePhaseAttr);
     }
 
     dom.headerClock.textContent = formatCountdown(pomo.remainingSec);
@@ -2486,6 +3058,120 @@ a {
       : '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>';
   }
 
+  function updatePillSliderVisual() {
+    var minVal = 30;
+    var maxVal = 240;
+    var clamped = Math.min(maxVal, Math.max(minVal, Number(pomo.totalMinutes) || 180));
+    var pct = (clamped - minVal) / (maxVal - minVal);
+    if (dom.durationSliderFill) {
+      dom.durationSliderFill.style.setProperty('--slider-pct', pct.toFixed(5));
+    }
+    if (dom.pillSliderShell) {
+      dom.pillSliderShell.classList.toggle('is-disabled', pomo.status !== 'idle');
+    }
+    dom.scaleMarks.forEach(function (mark) {
+      var mVal = Number(mark.getAttribute('data-min')) || 0;
+      mark.setAttribute('data-reached', String(mVal <= clamped));
+      mark.setAttribute('data-current', String(mVal === clamped));
+    });
+  }
+
+  function buildDonutSectorPath(a0Out, a1Out, a0In, a1In, rOut, rIn) {
+    var cx = 100;
+    var cy = 100;
+    var x0o = (cx + rOut * Math.cos(a0Out)).toFixed(3);
+    var y0o = (cy + rOut * Math.sin(a0Out)).toFixed(3);
+    var x1o = (cx + rOut * Math.cos(a1Out)).toFixed(3);
+    var y1o = (cy + rOut * Math.sin(a1Out)).toFixed(3);
+    var x1i = (cx + rIn * Math.cos(a1In)).toFixed(3);
+    var y1i = (cy + rIn * Math.sin(a1In)).toFixed(3);
+    var x0i = (cx + rIn * Math.cos(a0In)).toFixed(3);
+    var y0i = (cy + rIn * Math.sin(a0In)).toFixed(3);
+    var largeOut = (a1Out - a0Out) > Math.PI ? 1 : 0;
+    var largeIn = (a1In - a0In) > Math.PI ? 1 : 0;
+    return 'M ' + x0o + ' ' + y0o +
+      ' A ' + rOut + ' ' + rOut + ' 0 ' + largeOut + ' 1 ' + x1o + ' ' + y1o +
+      ' L ' + x1i + ' ' + y1i +
+      ' A ' + rIn + ' ' + rIn + ' 0 ' + largeIn + ' 0 ' + x0i + ' ' + y0i + ' Z';
+  }
+
+  function updateDonutCenterReadout() {
+    if (!dom.donutCenterPrimary) return;
+    if (pomo.status === 'idle') {
+      dom.donutCenterPrimary.textContent = formatMinutesHuman(pomo.totalMinutes);
+      dom.donutCenterSub.textContent = formatMinutesHuman(lastFocusTotal) + ' foco';
+      dom.donutCenterSub.setAttribute('data-tone', 'focus');
+      var count = pomo.blocks.length;
+      dom.donutCenterMeta.textContent = count + (count === 1 ? ' tramo' : ' tramos');
+      return;
+    }
+
+    var cur = pomo.blocks[pomo.currentIndex] || { type: 'focus', index: 1 };
+    if (pomo.status === 'completed') {
+      dom.donutCenterPrimary.textContent = '00:00';
+      dom.donutCenterSub.textContent = 'Completada';
+      dom.donutCenterSub.setAttribute('data-tone', 'break');
+      dom.donutCenterMeta.textContent = pomo.blocks.length + ' tramos listos';
+      return;
+    }
+
+    dom.donutCenterPrimary.textContent = formatCountdown(pomo.remainingSec);
+    dom.donutCenterSub.textContent = cur.type === 'break'
+      ? 'Descanso ' + cur.index
+      : 'Bloque ' + cur.index + ' foco';
+    dom.donutCenterSub.setAttribute('data-tone', cur.type === 'break' ? 'break' : 'focus');
+    dom.donutCenterMeta.textContent = pomo.status === 'paused'
+      ? 'En pausa'
+      : (pomo.status === 'awaiting_next' ? 'Cambio de fase' : 'Tramo ' + (pomo.currentIndex + 1) + '/' + pomo.blocks.length);
+  }
+
+  function syncHighlightedBlock(scrollList) {
+    if (!scheduleMeta.length) return;
+    var hasExplicit = hoveredBlockIdx !== null || pinnedBlockIdx !== null;
+    var targetIdx = hoveredBlockIdx !== null
+      ? hoveredBlockIdx
+      : (pinnedBlockIdx !== null ? pinnedBlockIdx : (pomo.status !== 'idle' ? pomo.currentIndex : 0));
+    targetIdx = Math.min(Math.max(0, targetIdx), scheduleMeta.length - 1);
+
+    var info = scheduleMeta[targetIdx];
+    if (info && dom.donutDetailLabel) {
+      dom.donutDetailSwatch.className = info.type === 'break'
+        ? 'legend-swatch legend-swatch-break'
+        : 'legend-swatch';
+      dom.donutDetailLabel.textContent = info.label;
+      dom.donutDetailDur.textContent = info.durationMin + ' min';
+      dom.donutDetailWindow.textContent = info.startStr + ' a ' + info.endStr;
+    }
+
+    var arcs = dom.donutSvg ? dom.donutSvg.querySelectorAll('.donut-arc') : [];
+    Array.prototype.forEach.call(arcs, function (arc) {
+      var idx = Number(arc.getAttribute('data-idx'));
+      arc.setAttribute('data-highlighted', String(hasExplicit && idx === targetIdx));
+    });
+
+    var rows = dom.roadmapList ? dom.roadmapList.querySelectorAll('.roadmap-item') : [];
+    var activeRow = null;
+    Array.prototype.forEach.call(rows, function (row) {
+      var idx = Number(row.getAttribute('data-idx'));
+      var hi = hasExplicit && idx === targetIdx;
+      row.setAttribute('data-highlighted', String(hi));
+      if (idx === targetIdx) activeRow = row;
+    });
+
+    if (scrollList && activeRow && dom.roadmapList) {
+      var listTop = dom.roadmapList.scrollTop;
+      var listH = dom.roadmapList.clientHeight;
+      var rowTop = activeRow.offsetTop;
+      var rowH = activeRow.offsetHeight;
+      if (rowTop < listTop || rowTop + rowH > listTop + listH) {
+        dom.roadmapList.scrollTo({
+          top: Math.max(0, rowTop - listH / 2 + rowH / 2),
+          behavior: 'smooth'
+        });
+      }
+    }
+  }
+
   function renderConfiguratorAndRoadmap() {
     var blocks = pomo.status === 'idle'
       ? buildScheduleBlocks(pomo.totalMinutes, pomo.rhythmId)
@@ -2495,8 +3181,16 @@ a {
       pomo.remainingSec = (blocks[0] ? blocks[0].durationMin : 50) * 60;
     }
 
+    if (pinnedBlockIdx !== null && pinnedBlockIdx >= blocks.length) {
+      pinnedBlockIdx = null;
+    }
+    if (hoveredBlockIdx !== null && hoveredBlockIdx >= blocks.length) {
+      hoveredBlockIdx = null;
+    }
+
     dom.durationSlider.value = String(pomo.totalMinutes);
     dom.durationOutput.textContent = formatDurationLabel(pomo.totalMinutes);
+    updatePillSliderVisual();
 
     dom.rhythmBtns.forEach(function (btn) {
       btn.setAttribute('aria-pressed', String(btn.getAttribute('data-rhythm') === pomo.rhythmId));
@@ -2509,23 +3203,34 @@ a {
     var focusTotal = 0;
     var breakTotal = 0;
     var breakCount = 0;
+    var sumMinutes = 0;
     blocks.forEach(function (b) {
+      sumMinutes += b.durationMin;
       if (b.type === 'focus') focusTotal += b.durationMin;
       else {
         breakTotal += b.durationMin;
         breakCount += 1;
       }
     });
+    lastFocusTotal = focusTotal;
+    sumMinutes = Math.max(1, sumMinutes);
 
     var startMs = pomo.sessionStartedAtMs || Date.now();
     var cursorMs = startMs;
-    var stripHtml = '';
+    var svgHtml = '';
     var listHtml = '';
+    var cumMin = 0;
+    var rOut = 88;
+    var rIn = 58;
+    scheduleMeta = [];
 
     blocks.forEach(function (b, idx) {
       var segStart = cursorMs;
       var segEnd = segStart + b.durationMin * 60000;
       cursorMs = segEnd;
+
+      var startStr = formatClockHHMM(segStart);
+      var endStr = formatClockHHMM(segEnd);
 
       var state = 'upcoming';
       if (pomo.status === 'completed') {
@@ -2535,20 +3240,64 @@ a {
         else if (idx === pomo.currentIndex) state = 'active';
       }
 
-      stripHtml += '<div class="timeline-seg" style="flex:' + b.durationMin + ' 1 0;" data-type="' + b.type + '" data-state="' + state + '" title="' + escapeHtml(b.label + ' (' + b.durationMin + ' min)') + '"></div>';
+      scheduleMeta.push({
+        idx: idx,
+        type: b.type,
+        label: b.label,
+        durationMin: b.durationMin,
+        startStr: startStr,
+        endStr: endStr,
+        state: state
+      });
+
+      var dPath;
+      var startDeg;
+      var endDeg;
+      if (blocks.length === 1) {
+        dPath = 'M 100 12 A 88 88 0 1 1 100 188 A 88 88 0 1 1 100 12 Z M 100 42 A 58 58 0 1 0 100 158 A 58 58 0 1 0 100 42 Z';
+        startDeg = 0;
+        endDeg = 360;
+      } else {
+        var raw0 = -Math.PI / 2 + (cumMin / sumMinutes) * Math.PI * 2;
+        var raw1 = -Math.PI / 2 + ((cumMin + b.durationMin) / sumMinutes) * Math.PI * 2;
+        var span = raw1 - raw0;
+        var halfGap = Math.min(1.5, span * rIn * 0.22);
+        var a0Out = raw0 + halfGap / rOut;
+        var a1Out = raw1 - halfGap / rOut;
+        var a0In = raw0 + halfGap / rIn;
+        var a1In = raw1 - halfGap / rIn;
+        dPath = buildDonutSectorPath(a0Out, a1Out, a0In, a1In, rOut, rIn);
+        startDeg = ((a0Out + Math.PI / 2) * 180 / Math.PI);
+        endDeg = ((a1Out + Math.PI / 2) * 180 / Math.PI);
+      }
+      cumMin += b.durationMin;
+
+      var ariaDesc = b.label + ', ' + b.durationMin + ' min, de ' + startStr + ' a ' + endStr;
+      svgHtml +=
+        '<path class="donut-arc"' +
+        ' d="' + dPath + '"' +
+        ' data-idx="' + idx + '"' +
+        ' data-type="' + b.type + '"' +
+        ' data-state="' + state + '"' +
+        ' data-dur="' + b.durationMin + '"' +
+        ' data-start-deg="' + startDeg.toFixed(2) + '"' +
+        ' data-end-deg="' + endDeg.toFixed(2) + '"' +
+        ' role="button" tabindex="0"' +
+        ' aria-label="' + escapeHtml(ariaDesc) + '"' +
+        '></path>';
 
       var statusBadge = state === 'active'
         ? '<span class="roadmap-badge">' + (pomo.status === 'paused' ? 'Pausado' : 'En curso') + '</span>'
         : '';
 
       listHtml +=
-        '<li class="roadmap-item" data-type="' + b.type + '" data-state="' + state + '">' +
+        '<li class="roadmap-item" data-idx="' + idx + '" data-type="' + b.type + '" data-state="' + state + '">' +
           '<span class="roadmap-label">' +
             '<span>' + escapeHtml(b.label) + '</span>' +
             statusBadge +
           '</span>' +
           '<span class="roadmap-dur">' + b.durationMin + ' min</span>' +
-          '<span class="roadmap-time">' + formatClockHHMM(segStart) + ' a ' + formatClockHHMM(segEnd) + '</span>' +
+          '<span class="roadmap-time">' + startStr + ' a ' + endStr + '</span>' +
         '</li>';
     });
 
@@ -2557,9 +3306,13 @@ a {
     dom.summaryBreaks.textContent = breakCount === 1
       ? '1 descanso (' + breakTotal + ' min)'
       : breakCount + ' descansos (' + breakTotal + ' min)';
-    dom.summaryBlockCount.textContent = blocks.length + ' tramos';
-    dom.timelineStrip.innerHTML = stripHtml;
+    dom.summaryBlockCount.textContent = blocks.length + (blocks.length === 1 ? ' tramo' : ' tramos');
+    dom.donutSvg.innerHTML = svgHtml;
     dom.roadmapList.innerHTML = listHtml;
+
+    updateDonutCenterReadout();
+    syncHighlightedBlock(false);
+    bindDonutAndListInteractions();
 
     if (pomo.status === 'idle') {
       dom.startSessionLabel.textContent = 'Iniciar sesión de estudio';
@@ -2577,6 +3330,57 @@ a {
       dom.startSessionLabel.textContent = 'Iniciar nueva sesión';
       dom.resetConfigBtn.hidden = false;
     }
+  }
+
+  function bindDonutAndListInteractions() {
+    var arcs = dom.donutSvg ? dom.donutSvg.querySelectorAll('.donut-arc') : [];
+    Array.prototype.forEach.call(arcs, function (arc) {
+      var idx = Number(arc.getAttribute('data-idx'));
+      arc.addEventListener('mouseenter', function () {
+        hoveredBlockIdx = idx;
+        syncHighlightedBlock(false);
+      });
+      arc.addEventListener('mouseleave', function () {
+        if (hoveredBlockIdx === idx) hoveredBlockIdx = null;
+        syncHighlightedBlock(false);
+      });
+      arc.addEventListener('focus', function () {
+        hoveredBlockIdx = idx;
+        syncHighlightedBlock(true);
+      });
+      arc.addEventListener('blur', function () {
+        if (hoveredBlockIdx === idx) hoveredBlockIdx = null;
+        syncHighlightedBlock(false);
+      });
+      arc.addEventListener('click', function () {
+        pinnedBlockIdx = pinnedBlockIdx === idx ? null : idx;
+        syncHighlightedBlock(true);
+      });
+      arc.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          pinnedBlockIdx = pinnedBlockIdx === idx ? null : idx;
+          syncHighlightedBlock(true);
+        }
+      });
+    });
+
+    var rows = dom.roadmapList ? dom.roadmapList.querySelectorAll('.roadmap-item') : [];
+    Array.prototype.forEach.call(rows, function (row) {
+      var idx = Number(row.getAttribute('data-idx'));
+      row.addEventListener('mouseenter', function () {
+        hoveredBlockIdx = idx;
+        syncHighlightedBlock(false);
+      });
+      row.addEventListener('mouseleave', function () {
+        if (hoveredBlockIdx === idx) hoveredBlockIdx = null;
+        syncHighlightedBlock(false);
+      });
+      row.addEventListener('click', function () {
+        pinnedBlockIdx = pinnedBlockIdx === idx ? null : idx;
+        syncHighlightedBlock(false);
+      });
+    });
   }
 
   function renderPhaseNotice() {
@@ -2640,6 +3444,22 @@ a {
     dom.assistantInput.addEventListener('mouseenter', function () { inputHoveredOrFocused = true; });
     dom.assistantInput.addEventListener('mouseleave', function () { inputHoveredOrFocused = false; });
 
+    var setSliderDragging = function (active) {
+      if (dom.pillSliderShell) {
+        dom.pillSliderShell.classList.toggle('is-dragging', active);
+      }
+      if (dom.durationOutput) {
+        dom.durationOutput.setAttribute('data-dragging', String(active));
+      }
+    };
+
+    dom.durationSlider.addEventListener('pointerdown', function () {
+      if (pomo.status === 'idle') setSliderDragging(true);
+    });
+    window.addEventListener('pointerup', function () { setSliderDragging(false); });
+    window.addEventListener('pointercancel', function () { setSliderDragging(false); });
+    dom.durationSlider.addEventListener('blur', function () { setSliderDragging(false); });
+
     dom.durationSlider.addEventListener('input', function () {
       if (pomo.status !== 'idle') return;
       pomo.totalMinutes = Number(dom.durationSlider.value) || 180;
@@ -2700,23 +3520,40 @@ a {
       renderPhaseNotice();
     });
 
+    if (dom.wakeLockBtn) {
+      dom.wakeLockBtn.addEventListener('click', toggleScreenWakeLock);
+    }
+
     dom.notesFrame.addEventListener('load', function () {
       renderSubjectCards();
     });
 
-    window.addEventListener('storage', function () {
+    window.addEventListener('storage', function (e) {
+      if (!e || !e.key || e.key === POMODORO_STORAGE_KEY) {
+        loadPomodoroState();
+        if (pomo.status === 'running') startTicking();
+        else stopTicking();
+        renderAllPomodoroUI();
+      }
       renderSubjectCards();
     });
 
     document.addEventListener('visibilitychange', function () {
       if (!document.hidden) {
-        if (pomo.status === 'running' && pomo.phaseEndAtMs) {
-          var left = Math.ceil((pomo.phaseEndAtMs - Date.now()) / 1000);
-          if (left <= 0) completeCurrentPhase(false);
-          else pomo.remainingSec = left;
+        syncPomodoroWithWallClock();
+        if (wakeLockDesired && !wakeLockSentinel) {
+          requestScreenWakeLock();
         }
-        renderSubjectCards();
-        renderAllPomodoroUI();
+      }
+    });
+
+    window.addEventListener('pageshow', function () {
+      syncPomodoroWithWallClock();
+    });
+
+    window.addEventListener('focus', function () {
+      if (pomo.status === 'running') {
+        syncPomodoroWithWallClock();
       }
     });
   }
@@ -2753,6 +3590,8 @@ a {
   }
 
   function init() {
+    document.documentElement.classList.add('js');
+    syncWakeLockUI();
     loadPomodoroState();
     initHeaderHeightObserver();
     bindEvents();
